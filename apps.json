@@ -1,0 +1,19 @@
+{
+  "apps": [
+    {
+      "id": "bani-apk",
+      "name": "باني APK",
+      "package": "dev.apkbuilder",
+      "version": "2.1",
+      "versionCode": 3,
+      "size": 1103622,
+      "updated": "2026-12-02",
+      "apk": "https://github.com/mohammedabderahman66-dev/warsha/releases/download/bani-apk-v2.1/bani-apk.apk",
+      "accent": "#1f6feb",
+      "icon": "icons/bani-apk.png",
+      "page": "apps/bani-apk/",
+      "description": "باني APK أداة لبناء تطبيقات أندرويد عبر GitHub Actions. يتطلب اتصالًا بالإنترنت لتنفيذ سير العمل.",
+      "changelog": ""
+    }
+  ]
+}
