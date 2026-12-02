@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ورشة | متجر تطبيقاتي</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:#e8eef3; --grid:#cfdae3; --ink:#14283b; --muted:#4d6478;
+    --accent:#f2b01e; --panel:#f6f9fb; --line:#b7c6d3; color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper:#17283a; --grid:#20364b; --ink:#e8eef3; --muted:#9db2c4;
+            --panel:#1d3248; --line:#35506a; color-scheme:dark; }
+  }
+  * { box-sizing:border-box; }
+  html { height:100%; }
+  body {
+    margin:0; min-height:100%;
+    font-family:"Readex Pro","Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;
+    color:var(--ink); line-height:1.8; background-color:var(--paper);
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:32px 32px;
+    padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+  }
+  main { max-width:640px; margin:0 auto; padding:48px 20px; }
+  .brand { display:flex; gap:16px; align-items:center; margin-bottom:32px; }
+  .brand img { width:72px; height:72px; flex:none; box-shadow:4px 4px 0 var(--ink); border-radius:16px; }
+  h1 { font-size:clamp(2.4rem,10vw,3.4rem); line-height:1.1; margin:0; }
+  .lead { color:var(--muted); margin:4px 0 0; }
+  #list { display:grid; gap:20px; }
+  .app { background:var(--panel); border:2px solid var(--ink); border-radius:6px;
+         box-shadow:5px 5px 0 var(--ink); padding:18px; }
+  .head { display:flex; gap:14px; align-items:center; }
+  .icon { width:56px; height:56px; border-radius:12px; border:2px solid var(--ink);
+          background:var(--accent); color:#14283b; display:grid; place-items:center;
+          font-weight:700; font-size:1.5rem; flex:none; overflow:hidden; }
+  .icon img { width:100%; height:100%; object-fit:cover; }
+  h2 { margin:0; font-size:1.25rem; line-height:1.3; }
+  .meta { color:var(--muted); font-size:.9rem; display:flex; flex-wrap:wrap; gap:0 14px; }
+  .desc { margin:14px 0; }
+  .log { margin:0 0 14px; font-size:.9rem; color:var(--muted); }
+  .btn { display:block; text-align:center; text-decoration:none; font-weight:700;
+         background:var(--accent); color:#14283b; padding:12px; border:2px solid var(--ink);
+         border-radius:6px; transition:transform .12s ease; }
+  .btn:hover { transform:translateY(-2px); }
+  .btn:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+  .actions { display:flex; gap:10px; }
+  .actions .btn { flex:1; }
+  .btn.alt { background:transparent; color:var(--ink); }
+  .empty { padding:24px; background:var(--panel); border:2px dashed var(--line); border-radius:6px; color:var(--muted); }
+  .note { margin-top:36px; color:var(--muted); font-size:.9rem; }
+  @media (prefers-reduced-motion: reduce) { .btn { transition:none; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="brand"><img src="logo.svg" alt="">
+    <div><h1>ورشة</h1><p class="lead">تطبيقاتي، من الورشة إلى جيبك.</p></div></header>
+  <div id="list" aria-live="polite"></div>
+  <p class="note">بعد التحميل افتح الملف واسمح بالتثبيت من هذا المتصفح إن طلب الهاتف ذلك.</p>
+</main>
+<script>
+(function () {
+  var list = document.getElementById("list");
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function fmtSize(b) { return (b / 1048576).toFixed(1).replace(".", "٫") + " م.ب"; }
+  function fmtDate(d) {
+    var t = new Date(d);
+    return isNaN(t) ? d : t.toLocaleDateString("ar", { year:"numeric", month:"long", day:"numeric" });
+  }
+  function safeUrl(u) { return /^(https:\/\/|icons\/)/.test(u || "") ? u : ""; }
+
+  function card(a) {
+    var c = el("article", "app");
+    var head = el("div", "head");
+    var ic = el("div", "icon");
+    if (/^#[0-9a-f]{6}$/i.test(a.accent || "")) ic.style.background = a.accent;
+    if (safeUrl(a.icon)) {
+      var img = new Image(); img.alt = ""; img.src = a.icon;
+      img.onerror = function () { ic.removeChild(img); ic.textContent = (a.name || "?").charAt(0); };
+      ic.appendChild(img);
+    } else { ic.textContent = (a.name || "?").charAt(0); }
+    var box = el("div");
+    box.appendChild(el("h2", null, a.name || a.id));
+    var m = el("div", "meta");
+    if (a.version) m.appendChild(el("span", null, "الإصدار " + a.version));
+    if (a.size) m.appendChild(el("span", null, fmtSize(a.size)));
+    if (a.updated) m.appendChild(el("span", null, fmtDate(a.updated)));
+    box.appendChild(m);
+    head.appendChild(ic); head.appendChild(box);
+    c.appendChild(head);
+    if (a.description) c.appendChild(el("p", "desc", a.description));
+    if (a.changelog) c.appendChild(el("p", "log", "الجديد: " + a.changelog));
+    var act = el("div", "actions");
+    var b = el("a", "btn", "تحميل");
+    b.href = safeUrl(a.apk) || "#"; b.rel = "noopener";
+    act.appendChild(b);
+    if (/^apps\/[\w-]+\/?$/.test(a.page || "")) {
+      var d = el("a", "btn alt", "التفاصيل");
+      d.href = a.page; act.appendChild(d);
+    }
+    c.appendChild(act);
+    return c;
+  }
+
+  fetch("apps.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (data) {
+      var apps = (data.apps || []).slice().sort(function (x, y) {
+        return String(y.updated || "").localeCompare(String(x.updated || ""));
+      });
+      if (!apps.length) {
+        list.appendChild(el("p", "empty", "لا توجد تطبيقات بعد. ضع ملف APK في مجلد inbox وسيرفعه كودكس."));
+        return;
+      }
+      apps.forEach(function (a) { list.appendChild(card(a)); });
+    })
+    .catch(function () {
+      list.appendChild(el("p", "empty", "تعذّر تحميل قائمة التطبيقات. حدّث الصفحة بعد قليل."));
+    });
+})();
+</script>
+</body>
+</html>
