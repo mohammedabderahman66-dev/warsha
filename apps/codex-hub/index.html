@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- identity: مركز وكلاء Codex على الهاتف، بهوية ليلية هادئة وشبكة اتصال واضحة -->
+<title>Codex Hub | ورشة</title>
+<meta name="description" content="مركز وكلاء كودكس على هاتفك">
+<link rel="icon" href="../../icons/codex-hub.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ===== THEME: هوية هذا التطبيق. غيّر كل قيمة هنا لتناسبه. القيم الحالية هي هوية ورشة الافتراضية ===== */
+  :root {
+    --font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+    --font-display:"Cairo",var(--font);
+    --paper:#f2f3f9; --ink:#1b2035; --muted:#596078; --panel:#ffffff; --line:#d8dbea;
+    --accent:#2A4B9B; --accent-ink:#ffffff;
+    --radius:18px;
+    --border:1px solid var(--line);
+    --shadow:0 12px 32px rgba(27,32,53,.10);
+    --bg-image:radial-gradient(#d9dceb 1px,transparent 1px);
+    --bg-size:22px 22px;
+    color-scheme:light;
+  }
+  /* body[data-layout]: band | dark | center. أو اكتب تخطيطًا خاصًا إن احتاج التطبيق ذلك */
+  /* ===== END THEME ===== */
+
+  * { box-sizing:border-box; }
+  html { height:100%; }
+  body { margin:0; min-height:100%; line-height:1.8; color:var(--ink); font-family:var(--font);
+         background-color:var(--paper); background-image:var(--bg-image); background-size:var(--bg-size);
+         padding-bottom:env(safe-area-inset-bottom,0px); }
+  .top { padding:calc(env(safe-area-inset-top,0px) + 20px) 20px 40px; }
+  .wrap { max-width:640px; margin:0 auto; }
+  .back { color:inherit; font-size:.9rem; font-weight:600; text-decoration:none; display:inline-flex; gap:8px; align-items:center; }
+  .back img { width:22px; height:22px; border-radius:6px; }
+  .hero { display:flex; gap:18px; align-items:center; margin-top:28px; }
+  .icon { width:104px; height:104px; border-radius:28px; border:0; background:var(--panel);
+          flex:none; overflow:hidden; box-shadow:0 0 0 7px rgba(114,214,199,.18), 0 14px 30px rgba(0,0,0,.24); }
+  .icon img { width:100%; height:100%; object-fit:cover; display:block; }
+  h1 { margin:0; font-family:var(--font-display); font-size:clamp(2rem,8vw,3rem); line-height:1.2; letter-spacing:-.04em; }
+  .tagline { margin:6px 0 0; opacity:.85; }
+  .get { display:block; margin-top:28px; text-align:center; text-decoration:none; font-weight:700; font-size:1.25rem;
+         padding:18px; border:var(--border); border-radius:var(--radius); box-shadow:var(--shadow);
+         transition:transform .12s ease; }
+  .get:hover { transform:translateY(-2px); }
+  .meta { display:flex; flex-wrap:wrap; gap:0 18px; margin-top:16px; font-size:.9rem; opacity:.85; }
+  main { max-width:640px; margin:0 auto; padding:8px 20px 48px; }
+  h2 { font-family:var(--font-display); font-size:1.15rem; margin:36px 0 10px; }
+  p { margin:0 0 12px; }
+  ul.features { margin:0; padding:0; list-style:none; display:grid; gap:8px; }
+  ul.features li { padding:10px 14px; background:var(--panel); border:1px solid var(--line);
+                   border-inline-start:5px solid var(--accent); border-radius:calc(var(--radius) * .7); }
+  .shots { display:flex; gap:12px; overflow-x:auto; padding-bottom:8px; }
+  .shots img { height:340px; width:auto; border:var(--border); border-radius:calc(var(--radius) * 2); flex:none; }
+  ol.steps { margin:0; padding:0 22px 0 0; }
+  .muted { color:var(--muted); font-size:.95rem; }
+  a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+
+  body[data-layout="dark"] .top { background:#171b2e; color:#f2f3f9; border-bottom:0; }
+  body[data-layout="dark"] .get { background:var(--accent); color:#fff; border:0; border-radius:999px; box-shadow:0 8px 0 #172b5a; }
+  body[data-layout="dark"] .get:hover { box-shadow:0 11px 0 #172b5a; }
+  /* التخطيطات الجاهزة */
+  body[data-layout="band"] .top { background:var(--accent); color:var(--accent-ink); border-bottom:var(--border); }
+  body[data-layout="band"] .get { background:var(--accent-ink); color:var(--accent); }
+  body[data-layout="dark"] .top { background:var(--ink); color:var(--paper); }
+  body[data-layout="dark"] .get { background:var(--accent); color:var(--accent-ink); }
+  body[data-layout="center"] .top { color:var(--ink); text-align:center; }
+  body[data-layout="center"] .hero { flex-direction:column; }
+  body[data-layout="center"] .meta { justify-content:center; }
+  body[data-layout="center"] .get { background:var(--accent); color:var(--accent-ink); }
+  @media (prefers-reduced-motion: reduce) { .get { transition:none; } }
+</style>
+</head>
+<body data-layout="dark">
+<header class="top"><div class="wrap">
+  <a class="back" href="../../index.html"><img src="../../logo.svg" alt="">ورشة</a>
+  <div class="hero">
+    <div class="icon"><img src="../../icons/codex-hub.png" alt=""></div>
+    <div>
+      <h1>Codex Hub</h1>
+      <p class="tagline">مركز وكلاء كودكس على هاتفك</p>
+    </div>
+  </div>
+  <a class="get" href="https://github.com/mohammedabderahman66-dev/warsha/releases/download/codex-hub-v1.0.0/codex-hub.apk" rel="noopener">تحميل Codex Hub</a>
+  <div class="meta"><span>الإصدار 1.0.0</span><span>12٫5 م.ب</span><span>5 ديسمبر 2026</span></div>
+</div></header>
+
+<main>
+  <h2>عن التطبيق</h2>
+  <p>يجمع Codex Hub وكلاء كودكس على هاتفك في مركز واحد. يتطلب اتصالًا بالإنترنت.</p>
+
+  <h2>طريقة التثبيت</h2>
+  <ol class="steps">
+    <li>اضغط «تحميل Codex Hub» وانتظر انتهاء التحميل.</li>
+    <li>افتح الملف من إشعار التحميل أو من مجلد التنزيلات.</li>
+    <li>إذا طلب الهاتف ذلك، اسمح بالتثبيت من هذا المتصفح، ثم اضغط تثبيت.</li>
+  </ol>
+  <p class="muted" style="margin-top:16px">قد يعرض الهاتف تحذيرًا لأن التطبيق من خارج المتجر.</p>
+</main>
+</body>
+</html>
