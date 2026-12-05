@@ -77,10 +77,20 @@ async function incrementMetric(env, id, metric) {
 }
 
 function validProject(body) {
+  const safeInteger = value => value === undefined || value === null || value === "" ||
+    (Number.isSafeInteger(Number(value)) && Number(value) >= 0);
+  const isString = (value, max) => value === undefined || value === null ||
+    (typeof value === "string" && value.length <= max);
   return typeof body.id === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(body.id) &&
     typeof body.name === "string" && body.name.trim().length > 0 && body.name.length <= 160 &&
-    (body.apk_url === undefined || /^https:\/\//.test(body.apk_url)) &&
-    (body.icon_url === undefined || body.icon_url === "" || /^https:\/\//.test(body.icon_url));
+    ["package_name", "version", "apk_url", "icon_url", "page_url", "description", "changelog"].every((key, i) =>
+      isString(body[key], [255, 80, 2048, 2048, 2048, 10000, 10000][i])) &&
+    ["version_code", "size_bytes"].every(key => safeInteger(body[key])) &&
+    (body.accent === undefined || /^#[0-9a-f]{6}$/i.test(body.accent)) &&
+    (body.is_published === undefined || typeof body.is_published === "boolean") &&
+    (body.apk_url === undefined || body.apk_url === "" || /^https:\/\//.test(body.apk_url)) &&
+    (body.icon_url === undefined || body.icon_url === "" || /^https:\/\//.test(body.icon_url)) &&
+    (body.page_url === undefined || body.page_url === "" || /^https:\/\//.test(body.page_url));
 }
 
 async function adminRoute(request, env, url, corsHeaders) {
