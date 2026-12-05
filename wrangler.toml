@@ -1,0 +1,23 @@
+name = "warsha-api"
+main = "src/worker.js"
+compatibility_date = "2026-12-05"
+
+[vars]
+PUBLIC_ORIGIN = "https://mohammedabderahman66-dev.github.io"
+ADMIN_ORIGIN = ""
+
+[[ratelimits]]
+name = "METRIC_LIMITER"
+namespace_id = "87190210"
+
+[ratelimits.simple]
+limit = 30
+period = 60
+
+[[ratelimits]]
+name = "LOGIN_LIMITER"
+namespace_id = "87190211"
+
+[ratelimits.simple]
+limit = 5
+period = 60

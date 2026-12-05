@@ -1,0 +1,4 @@
+project_id = "warsha"
+
+[auth]
+enable_signup = false

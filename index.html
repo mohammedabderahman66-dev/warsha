@@ -50,6 +50,7 @@
   .icon img { width:100%; height:100%; object-fit:cover; }
   .app h3 { margin:0; font-size:1.2rem; line-height:1.3; }
   .meta { color:var(--muted); font-size:.84rem; display:flex; flex-wrap:wrap; gap:0 12px; }
+  .metrics { color:var(--muted); font-size:.82rem; margin:8px 0 0; }
   .desc { margin:14px 0; }
   .log { margin:0 0 14px; font-size:.9rem; color:var(--muted); }
   .btn { display:block; text-align:center; text-decoration:none; font-weight:700;
@@ -78,6 +79,7 @@
   <div id="list" aria-live="polite"></div>
   <p class="note">لتثبيت تطبيق أندرويد: نزّل ملف APK، ثم افتحه من إشعار التنزيل أو مجلد التنزيلات. قد يطلب الهاتف السماح بالتثبيت من المتصفح.</p>
 </main>
+<script src="api-config.js"></script>
 <script>
 (function () {
   var list = document.getElementById("list");
@@ -95,7 +97,19 @@
   }
   function safeUrl(u) { return /^(https:\/\/|icons\/)/.test(u || "") ? u : ""; }
 
-  function card(a) {
+  var apiBase = (window.WARSHA_API_BASE || "").replace(/\/$/, "");
+  function api(path, options) {
+    if (!apiBase) return Promise.reject(new Error("API غير مهيأ"));
+    return fetch(apiBase + path, options || {}).then(function (r) {
+      if (!r.ok) throw new Error("API " + r.status);
+      return r.json();
+    });
+  }
+  function metricLabel(a) {
+    return Number(a.views || 0).toLocaleString("ar") + " زيارة · " +
+      Number(a.downloads || 0).toLocaleString("ar") + " تنزيل";
+  }
+  function card(a, withMetrics) {
     var c = el("article", "app");
     var head = el("div", "head");
     var ic = el("div", "icon");
@@ -112,6 +126,7 @@
     if (a.size) m.appendChild(el("span", null, fmtSize(a.size)));
     if (a.updated) m.appendChild(el("span", null, "آخر تحديث " + fmtDate(a.updated)));
     box.appendChild(m);
+    if (withMetrics) box.appendChild(el("p", "metrics", metricLabel(a)));
     head.appendChild(ic); head.appendChild(box);
     c.appendChild(head);
     if (a.description) c.appendChild(el("p", "desc", a.description));
@@ -119,6 +134,21 @@
     var act = el("div", "actions");
     var b = el("a", "btn", "تنزيل التطبيق");
     b.href = safeUrl(a.apk) || "#"; b.rel = "noopener";
+    b.addEventListener("click", function (event) {
+      if (!apiBase || !safeUrl(a.apk)) return;
+      event.preventDefault();
+      var destination = b.href;
+      var navigated = false;
+      var timer = window.setTimeout(function () {
+        navigated = true;
+        window.location.assign(destination);
+      }, 1800);
+      api("/v1/metrics/" + encodeURIComponent(a.id) + "/download", { method:"POST" })
+        .catch(function () {}).then(function () {
+          window.clearTimeout(timer);
+          if (!navigated) window.location.assign(destination);
+        });
+    });
     act.appendChild(b);
     if (/^apps\/[\w-]+\/?$/.test(a.page || "")) {
       var d = el("a", "btn alt", "عن المشروع");
@@ -128,10 +158,14 @@
     return c;
   }
 
-  fetch("apps.json", { cache: "no-cache" })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (data) {
-      var apps = (data.apps || []).slice().sort(function (x, y) {
+  function loadFallback() {
+    return fetch("apps.json", { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function (data) { return data.apps || []; });
+  }
+  function showApps(apps, withMetrics) {
+      apps = apps.slice().sort(function (x, y) {
         return String(y.updated || "").localeCompare(String(x.updated || ""));
       });
       document.getElementById("project-count").textContent = apps.length === 1 ? "مشروع واحد" : apps.length === 2 ? "مشروعان" : apps.length + " مشاريع";
@@ -139,8 +173,34 @@
         list.appendChild(el("p", "empty", "لا توجد مشاريع منشورة حاليًا. ستظهر المشاريع هنا عند إتاحتها."));
         return;
       }
-      apps.forEach(function (a) { list.appendChild(card(a)); });
-    })
+      apps.forEach(function (a) {
+        var node = card(a, withMetrics);
+        list.appendChild(node);
+        if (withMetrics && apiBase && a.id) {
+          var key = "warsha-view-" + a.id;
+          var countView = function () {
+            if (sessionStorage.getItem(key)) return;
+            sessionStorage.setItem(key, "1");
+            api("/v1/metrics/" + encodeURIComponent(a.id) + "/view", { method:"POST" }).then(function (result) {
+              a.views = result.views;
+              a.downloads = result.downloads;
+              node.querySelector(".metrics").textContent = metricLabel(a);
+            }).catch(function () { sessionStorage.removeItem(key); });
+          };
+          if ("IntersectionObserver" in window) {
+            var observer = new IntersectionObserver(function (entries) {
+              if (entries.some(function (entry) { return entry.isIntersecting; })) {
+                observer.disconnect(); countView();
+              }
+            }, { threshold:0.25 });
+            observer.observe(node);
+          } else countView();
+        }
+      });
+  }
+  (apiBase ? api("/v1/projects").then(function (data) { return { apps:data.projects || [], metrics:true }; }) : loadFallback().then(function (apps) { return { apps:apps, metrics:false }; }))
+    .then(function (result) { showApps(result.apps, result.metrics); })
+    .catch(function () { return loadFallback().then(function (apps) { showApps(apps, false); }); })
     .catch(function () {
       list.appendChild(el("p", "empty", "تعذّر تحميل قائمة التطبيقات. حدّث الصفحة بعد قليل."));
     });
