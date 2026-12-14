@@ -26,7 +26,7 @@
     if (description) description.content = description.getAttribute("data-" + language);
     document.querySelectorAll("[data-lang-toggle]").forEach(function (button) {
       button.textContent = language === "ar" ? "English" : "العربية";
-      button.setAttribute("aria-label", language === "ar" ? "Switch to English" : "التبديل إلى العربية");
+      button.setAttribute("aria-label", language === "ar" ? "التبديل إلى الإنجليزية" : "Switch to Arabic");
     });
     if (save) {
       try { localStorage.setItem(key, language); } catch (_) {}

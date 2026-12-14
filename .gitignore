@@ -1,2 +1,9 @@
 apks/
 inbox/
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+supabase/.temp/

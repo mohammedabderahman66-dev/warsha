@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "codex-hub",
+    "name": "Codex Hub",
+    "nameEn": "Codex Hub",
+    "category": "android",
+    "accent": "#2A4B9B",
+    "icon": "/icons/codex-hub.png",
+    "shortDescription": "يجمع وكلاء كودكس على هاتفك في مركز واحد.",
+    "shortDescriptionEn": "Brings Codex agents together in one place on your phone.",
+    "longDescription": "يجمع Codex Hub وكلاء كودكس على هاتفك في مركز واحد. يتطلب اتصالًا بالإنترنت.",
+    "releases": [
+      {
+        "version": "1.0.0",
+        "sizeMb": 13.13,
+        "date": "2026-12-05",
+        "apkUrl": "https://github.com/mohammedabderahman66-dev/warsha/releases/download/codex-hub-v1.0.0/codex-hub.apk",
+        "notes": "",
+        "minAndroid": null
+      }
+    ]
+  },
+  {
+    "slug": "bani-apk",
+    "name": "باني APK",
+    "nameEn": "APK Builder",
+    "category": "android",
+    "accent": "#1f6feb",
+    "icon": "/icons/bani-apk.png",
+    "shortDescription": "أداة لبناء تطبيقات أندرويد عبر GitHub Actions.",
+    "shortDescriptionEn": "Build Android APK files with GitHub Actions.",
+    "longDescription": "باني APK أداة لبناء تطبيقات أندرويد عبر GitHub Actions. يتطلب اتصالًا بالإنترنت لتنفيذ سير العمل.",
+    "releases": [
+      {
+        "version": "2.1",
+        "sizeMb": 1.1,
+        "date": "2026-12-02",
+        "apkUrl": "https://github.com/mohammedabderahman66-dev/warsha/releases/download/bani-apk-v2.1/bani-apk.apk",
+        "notes": "",
+        "minAndroid": null
+      }
+    ]
+  }
+]
