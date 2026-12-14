@@ -1,210 +1,72 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>مشاريعي | ورشة</title>
-<meta name="description" content="مجموعة من التطبيقات والأدوات العملية التي أعمل على تطويرها ومشاركتها عبر ورشة.">
-<link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --paper:#e8eef3; --grid:#cfdae3; --ink:#14283b; --muted:#4d6478;
-    --accent:#f2b01e; --panel:#f6f9fb; --line:#b7c6d3; color-scheme:light;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --paper:#17283a; --grid:#20364b; --ink:#e8eef3; --muted:#9db2c4;
-            --panel:#1d3248; --line:#35506a; color-scheme:dark; }
-  }
-  * { box-sizing:border-box; }
-  html { height:100%; }
-  body {
-    margin:0; min-height:100%;
-    font-family:"Readex Pro","Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;
-    color:var(--ink); line-height:1.8; background-color:var(--paper);
-    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-    background-size:32px 32px;
-    padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
-  }
-  main { max-width:760px; margin:0 auto; padding:36px 20px 48px; }
-  .brand { display:flex; gap:14px; align-items:center; margin-bottom:30px; }
-  .brand img { width:56px; height:56px; flex:none; box-shadow:4px 4px 0 var(--ink); border-radius:14px; }
-  .brand-name { font-size:1.2rem; font-weight:700; line-height:1.25; }
-  .brand-caption { color:var(--muted); font-size:.88rem; }
-  .intro { padding:22px 0 24px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-bottom:22px; }
-  .eyebrow { color:var(--muted); font-size:.82rem; font-weight:600; letter-spacing:.02em; margin:0 0 6px; }
-  h1 { font-size:clamp(2rem,8vw,3rem); line-height:1.2; margin:0; }
-  .lead { color:var(--muted); margin:8px 0 0; max-width:38rem; }
-  .section-head { display:flex; justify-content:space-between; gap:12px; align-items:baseline; margin:24px 0 14px; }
-  h2 { font-size:1.15rem; margin:0; }
-  .count { color:var(--muted); font-size:.85rem; }
-  #list { display:grid; gap:14px; }
-  .app { background:var(--panel); border:1px solid var(--line); border-radius:14px;
-         box-shadow:4px 4px 0 var(--ink); padding:18px; }
-  .head { display:flex; gap:14px; align-items:center; }
-  .icon { width:58px; height:58px; border-radius:13px; border:1px solid var(--line);
-          background:var(--accent); color:#14283b; display:grid; place-items:center;
-          font-weight:700; font-size:1.5rem; flex:none; overflow:hidden; }
-  .icon img { width:100%; height:100%; object-fit:cover; }
-  .app h3 { margin:0; font-size:1.2rem; line-height:1.3; }
-  .meta { color:var(--muted); font-size:.84rem; display:flex; flex-wrap:wrap; gap:0 12px; }
-  .metrics { color:var(--muted); font-size:.82rem; margin:8px 0 0; }
-  .desc { margin:14px 0; }
-  .log { margin:0 0 14px; font-size:.9rem; color:var(--muted); }
-  .btn { display:block; text-align:center; text-decoration:none; font-weight:700;
-         background:var(--accent); color:#14283b; padding:11px 12px; border:1px solid var(--ink);
-         border-radius:9px; transition:transform .12s ease; }
-  .btn:hover { transform:translateY(-2px); }
-  .btn:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
-  .actions { display:flex; gap:10px; }
-  .actions .btn { flex:1; }
-  .btn.alt { background:transparent; color:var(--ink); }
-  .empty { padding:20px; background:var(--panel); border:1px dashed var(--line); border-radius:12px; color:var(--muted); }
-  .note { margin-top:28px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:.88rem; }
-  @media (prefers-reduced-motion: reduce) { .btn { transition:none; } }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08090a">
+  <meta name="description" data-ar="ورشة — تطبيقات وأدوات أندرويد من عبد الرحمن." data-en="Warsha — Android apps and tools by Abdulrahman." content="ورشة — تطبيقات وأدوات أندرويد من عبد الرحمن.">
+  <title data-ar="ورشة — تطبيقات من عبد الرحمن" data-en="Warsha — Apps by Abdulrahman">ورشة — تطبيقات من عبد الرحمن</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="api-config.js"></script>
+  <script defer src="language.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
-<main>
-  <header class="brand"><img src="logo.svg" alt="">
-    <div><div class="brand-name">ورشة</div><div class="brand-caption">مساحة لعرض مشاريعي الرقمية</div></div></header>
-  <section class="intro" aria-labelledby="page-title">
-    <p class="eyebrow">من الفكرة إلى الاستخدام</p>
-    <h1 id="page-title">مشاريعي</h1>
-    <p class="lead">تطبيقات وأدوات عملية أعمل على تطويرها ومشاركتها. تجد هنا نبذة عن كل مشروع وإصداره وروابطه.</p>
-  </section>
-  <div class="section-head"><h2>المشاريع المنشورة</h2><span class="count" id="project-count"></span></div>
-  <div id="list" aria-live="polite"></div>
-  <p class="note">لتثبيت تطبيق أندرويد: نزّل ملف APK، ثم افتحه من إشعار التنزيل أو مجلد التنزيلات. قد يطلب الهاتف السماح بالتثبيت من المتصفح.</p>
-</main>
-<script src="api-config.js"></script>
-<script>
-(function () {
-  var list = document.getElementById("list");
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="ورشة">
+        <img src="logo.svg" alt="">
+        <span>ورشة</span>
+      </a>
+      <button class="language-toggle" type="button" data-lang-toggle aria-label="Switch language">English</button>
+    </header>
 
-  function el(tag, cls, text) {
-    var e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text != null) e.textContent = text;
-    return e;
-  }
-  function fmtSize(b) { return (b / 1048576).toFixed(1).replace(".", "٫") + " م.ب"; }
-  function fmtDate(d) {
-    var t = new Date(d);
-    return isNaN(t) ? d : t.toLocaleDateString("ar", { year:"numeric", month:"long", day:"numeric" });
-  }
-  function safeUrl(u) { return /^(https:\/\/|icons\/)/.test(u || "") ? u : ""; }
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot"></span><span data-ar="مساحة تطبيقات عبد الرحمن" data-en="Abdulrahman's app studio">مساحة تطبيقات عبد الرحمن</span></p>
+        <h1 id="page-title" data-ar="أدواتٌ تصنع مساحةً أوسع." data-en="Useful tools. More room to make.">أدواتٌ تصنع مساحةً أوسع.</h1>
+        <p class="hero-lead" data-ar="تطبيقات أندرويد عملية، من الفكرة إلى هاتفك." data-en="Practical Android apps, from an idea to your phone.">تطبيقات أندرويد عملية، من الفكرة إلى هاتفك.</p>
+        <a class="hero-link" href="#apps"><span data-ar="استكشف التطبيقات" data-en="Explore apps">استكشف التطبيقات</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="metal-orbit" aria-hidden="true">
+        <span class="orbit orbit-a"></span><span class="orbit orbit-b"></span>
+        <span class="metal-ball ball-large"></span><span class="metal-ball ball-small"></span>
+      </div>
+      <div class="hero-index" aria-hidden="true"><span>W</span><i></i><span>01</span></div>
+    </section>
 
-  var apiBase = (window.WARSHA_API_BASE || "").replace(/\/$/, "");
-  function api(path, options) {
-    if (!apiBase) return Promise.reject(new Error("API غير مهيأ"));
-    return fetch(apiBase + path, options || {}).then(function (r) {
-      if (!r.ok) throw new Error("API " + r.status);
-      return r.json();
-    });
-  }
-  function metricLabel(a) {
-    return Number(a.views || 0).toLocaleString("ar") + " زيارة · " +
-      Number(a.downloads || 0).toLocaleString("ar") + " تنزيل";
-  }
-  function card(a, withMetrics) {
-    var c = el("article", "app");
-    var head = el("div", "head");
-    var ic = el("div", "icon");
-    if (/^#[0-9a-f]{6}$/i.test(a.accent || "")) ic.style.background = a.accent;
-    if (safeUrl(a.icon)) {
-      var img = new Image(); img.alt = ""; img.src = a.icon;
-      img.onerror = function () { ic.removeChild(img); ic.textContent = (a.name || "?").charAt(0); };
-      ic.appendChild(img);
-    } else { ic.textContent = (a.name || "?").charAt(0); }
-    var box = el("div");
-    box.appendChild(el("h3", null, a.name || a.id));
-    var m = el("div", "meta");
-    if (a.version) m.appendChild(el("span", null, "نسخة " + a.version));
-    if (a.size) m.appendChild(el("span", null, fmtSize(a.size)));
-    if (a.updated) m.appendChild(el("span", null, "آخر تحديث " + fmtDate(a.updated)));
-    box.appendChild(m);
-    if (withMetrics) box.appendChild(el("p", "metrics", metricLabel(a)));
-    head.appendChild(ic); head.appendChild(box);
-    c.appendChild(head);
-    if (a.description) c.appendChild(el("p", "desc", a.description));
-    if (a.changelog) c.appendChild(el("p", "log", "في هذا الإصدار: " + a.changelog));
-    var act = el("div", "actions");
-    var b = el("a", "btn", "تنزيل التطبيق");
-    b.href = safeUrl(a.apk) || "#"; b.rel = "noopener";
-    b.addEventListener("click", function (event) {
-      if (!apiBase || !safeUrl(a.apk)) return;
-      event.preventDefault();
-      var destination = b.href;
-      var navigated = false;
-      var timer = window.setTimeout(function () {
-        navigated = true;
-        window.location.assign(destination);
-      }, 1800);
-      api("/v1/metrics/" + encodeURIComponent(a.id) + "/download", { method:"POST" })
-        .catch(function () {}).then(function () {
-          window.clearTimeout(timer);
-          if (!navigated) window.location.assign(destination);
-        });
-    });
-    act.appendChild(b);
-    if (/^apps\/[\w-]+\/?$/.test(a.page || "")) {
-      var d = el("a", "btn alt", "عن المشروع");
-      d.href = a.page; act.appendChild(d);
-    }
-    c.appendChild(act);
-    return c;
-  }
+    <section class="catalog" id="apps" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker" data-ar="المكتبة" data-en="The library">المكتبة</p>
+          <h2 id="catalog-title" data-ar="تطبيقات ورشة" data-en="Made at Warsha">تطبيقات ورشة</h2>
+        </div>
+        <span class="project-count" id="project-count" aria-live="polite"></span>
+      </div>
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
+        <span class="visually-hidden" data-ar="ابحث في التطبيقات" data-en="Search apps">ابحث في التطبيقات</span>
+        <input id="app-search" type="search" autocomplete="off" data-ar-placeholder="ابحث عن تطبيق…" data-en-placeholder="Search apps…" placeholder="ابحث عن تطبيق…">
+        <kbd>/</kbd>
+      </label>
+      <div id="list" class="app-list" aria-live="polite" aria-busy="true">
+        <div class="skeleton-card" aria-hidden="true"><span></span><i></i><b></b></div>
+        <div class="skeleton-card" aria-hidden="true"><span></span><i></i><b></b></div>
+      </div>
+      <button id="retry" class="retry-button" type="button" hidden data-ar="إعادة المحاولة" data-en="Try again">إعادة المحاولة</button>
+    </section>
 
-  function loadFallback() {
-    return fetch("apps.json", { cache: "no-cache" }).then(function (r) {
-      if (!r.ok) throw new Error(r.status);
-      return r.json();
-    }).then(function (data) { return data.apps || []; });
-  }
-  function showApps(apps, withMetrics) {
-      apps = apps.slice().sort(function (x, y) {
-        return String(y.updated || "").localeCompare(String(x.updated || ""));
-      });
-      document.getElementById("project-count").textContent = apps.length === 1 ? "مشروع واحد" : apps.length === 2 ? "مشروعان" : apps.length + " مشاريع";
-      if (!apps.length) {
-        list.appendChild(el("p", "empty", "لا توجد مشاريع منشورة حاليًا. ستظهر المشاريع هنا عند إتاحتها."));
-        return;
-      }
-      apps.forEach(function (a) {
-        var node = card(a, withMetrics);
-        list.appendChild(node);
-        if (withMetrics && apiBase && a.id) {
-          var key = "warsha-view-" + a.id;
-          var countView = function () {
-            if (sessionStorage.getItem(key)) return;
-            sessionStorage.setItem(key, "1");
-            api("/v1/metrics/" + encodeURIComponent(a.id) + "/view", { method:"POST" }).then(function (result) {
-              a.views = result.views;
-              a.downloads = result.downloads;
-              node.querySelector(".metrics").textContent = metricLabel(a);
-            }).catch(function () { sessionStorage.removeItem(key); });
-          };
-          if ("IntersectionObserver" in window) {
-            var observer = new IntersectionObserver(function (entries) {
-              if (entries.some(function (entry) { return entry.isIntersecting; })) {
-                observer.disconnect(); countView();
-              }
-            }, { threshold:0.25 });
-            observer.observe(node);
-          } else countView();
-        }
-      });
-  }
-  (apiBase ? api("/v1/projects").then(function (data) { return { apps:data.projects || [], metrics:true }; }) : loadFallback().then(function (apps) { return { apps:apps, metrics:false }; }))
-    .then(function (result) { showApps(result.apps, result.metrics); })
-    .catch(function () { return loadFallback().then(function (apps) { showApps(apps, false); }); })
-    .catch(function () {
-      list.appendChild(el("p", "empty", "تعذّر تحميل قائمة التطبيقات. حدّث الصفحة بعد قليل."));
-    });
-})();
-</script>
+    <footer class="footer">
+      <a class="footer-brand" href="./"><img src="logo.svg" alt=""><span>ورشة</span></a>
+      <p data-ar="صُنعت بعناية، لتُستخدم كل يوم." data-en="Made with care, for everyday use.">صُنعت بعناية، لتُستخدم كل يوم.</p>
+      <span class="footer-mark">© <span id="year"></span></span>
+    </footer>
+  </main>
 </body>
 </html>

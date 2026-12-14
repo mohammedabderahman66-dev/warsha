@@ -1,0 +1,31 @@
+# Skills and MCP setup audit
+
+This file records the setup requested in `/root/p.md`. No UI work was started.
+
+## Skills
+
+| Skill | Installed? | Path | Purpose | Risks found / review status | Three key rules |
+|---|---|---|---|---|---|
+| `ui-ux-pro-max` (`nextlevelbuilder/ui-ux-pro-max-skill`) | No, not in this project. A copy is already available globally. | Global: `/root/.codex/skills/ui-ux-pro-max`; project install pending | Searchable UI guidance for design systems, UX, accessibility, typography, interaction, and stack-specific patterns. | Full `SKILL.md` read. The bundled project scripts have not been fully audited, so the project copy was not enabled. | 1. Use `--design-system` for a new page or system-wide direction. 2. For RTL, add `--rtl` to style/product searches. 3. Read existing `MASTER.md` before regenerating; never use `--force` without authorization. |
+| `motion-design` (`LottieFiles/motion-design-skill`) | Yes | `.agents/skills/motion-design` | Motion timing, easing, choreography, and interaction animation guidance. | Full `SKILL.md` and all files in the selected skill folder reviewed; there are no scripts. Installer reported `[SKILLS_AUDIT_SKIPPED]` because GitHub public status could not be confirmed (likely rate limit). Manual review completed. | 1. Set an emotional intent, narrative, and craft goal before technical choices. 2. Use eased entrance/exit motion and keep timing aligned with element type. 3. Limit active motion and stagger duration to the documented budgets. |
+| `make-interfaces-feel-better` (`jakubkrehel/make-interfaces-feel-better`) | Yes | `.agents/skills/make-interfaces-feel-better` | Practical polish guidance for typography, surfaces, icons, animation, and performance. | Full `SKILL.md` and all files in the selected skill folder reviewed; there are no scripts. | 1. Preserve the project's existing styling system. 2. Specify transition properties; never use `transition: all`. 3. Keep touch targets at least 44×44px where practical and provide static feedback with motion. |
+| `unhappy` (`educlopez/ui-craft`) | No; installer timed out | Intended: `.agents/skills/unhappy` | Design loading, empty, error, partial, conflict, and offline states before the happy path. | Full selected `SKILL.md` reviewed (43 lines); the instructions depend on the parent `ui-craft` skill and its `references/state-design.md` / `references/loops.md`. No scripts in the selected skill file. `npx skills add educlopez/ui-craft --skill unhappy --agent codex` failed with `[SKILLS_GIT_CLONE_TIMEOUT] Clone timed out after 300s.` Nearest supported route from the installer output: manually clone the repository, then run `skills add` with the local path. Per `/root/p.md`, paused here instead of retrying or substituting. | 1. Inventory idle/loading/empty/error/partial/conflict/offline for each surface. 2. Fill missing states and guard the happy path against absent resources. 3. Keep iteration within the documented budget and report unresolved states. |
+| `accessibility-audit` (`aicodedecode/awesome-muse-skills`) | No; not attempted | `skills-imported/accessibility-audit/SKILL.md` | Audit an existing UI against WCAG and report criterion-linked findings with severity and remediation. | Full 26-line `SKILL.md` reviewed; no scripts are specified in it. Catalog metadata lists both the original source and license as unknown, so provenance/licensing is unresolved. Install held after the UI Craft timeout as required by `/root/p.md`. | 1. Assess the four POUR principles. 2. Assign Critical/Major/Minor/Enhancement based on impact. 3. Record description, location, WCAG criterion, severity, impact, and remediation. |
+| `review-animations` (`emilkowalski/skill`, final phase only) | No | Pending | Final-phase animation quality review. | Repository clone did not complete, so the full source skill and any scripts have not been audited. | Not extracted: full skill review pending. |
+| Visual QA (`code-yeongyu/oh-my-openagent`, final phase only) | No | Pending | Screenshot-based visual QA for web, terminal, and paginated surfaces. | Source path identified as `packages/shared-skills/skills/visual-qa/SKILL.md`; full local bundle and its scripts have not been audited. | Not extracted: full bundle review pending. |
+
+## MCP servers
+
+| Server | Installed/configured? | Path / endpoint | Purpose | Risks found / verification | Tool names |
+|---|---|---|---|---|---|
+| Playwright | Configured globally; connection not verified | `~/.codex/config.toml`; `npx -y @playwright/mcp@latest` | Browser automation and page inspection. | Codex listed no connected tools. Direct `npx ... --help` timed out after 30 seconds with exit 124 and no output. | None reported by the connected Codex session. |
+| Chrome DevTools | Configured globally; connection not verified | `~/.codex/config.toml`; `npx -y chrome-devtools-mcp@latest --no-usage-statistics` | Chrome DevTools protocol inspection and performance diagnostics. | Codex listed no connected tools. A parallel direct startup check failed with npm `ENOTEMPTY` while renaming its package cache directory; retry remains pending. | None reported by the connected Codex session. |
+| Context7 | Configured globally; connected | `~/.codex/config.toml`; `https://mcp.context7.com/mcp` | Current library documentation lookup. | A fresh Codex session exposed its tool list. No API key was configured or printed. | `mcp__context7__query_docs`, `mcp__context7__resolve_library_id` |
+
+## Remaining setup
+
+- Resume only after the owner decides how to handle the exact UI Craft timeout: `[SKILLS_GIT_CLONE_TIMEOUT] Clone timed out after 300s.` Nearest installer suggestion was a manual repository clone followed by local-path installation.
+- Review provenance/licensing for `accessibility-audit` before installing; its catalog entry has no source or license.
+- Finish source review before installing the remaining project skills. Do not execute their scripts during review.
+- Recheck Playwright and Chrome DevTools after resolving the npm startup issues, then record their tool lists.
+- Update the root `AGENTS.md` routing block after the owner provides it. The existing file has unrelated local edits and was not changed for this task.

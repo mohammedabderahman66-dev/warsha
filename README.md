@@ -1,12 +1,14 @@
 # ورشة | Warsha
 
-**ورشة** صفحة ويب عربية تعرض تطبيقات أندرويد وروابط تنزيلها ومعلومات الإصدار. الواجهة مبنية بملفات ويب ثابتة وتدعم اتجاه RTL.
+**ورشة** فهرس تطبيقات أندرويد يعرض الإصدارات وروابط التنزيل وصفحات التطبيقات. واجهته عربية RTL أولًا وتدعم الإنجليزية، ومبنية بملفات ويب ثابتة.
 
 ## المزايا
 
 - عرض التطبيقات وإصداراتها من ملف بيانات.
 - روابط تنزيل مباشرة من إصدارات GitHub.
-- واجهة عربية متجاوبة مع الوضع الفاتح والداكن.
+- واجهة سوداء وفضية متجاوبة مع الهاتف.
+- تبديل العربية والإنجليزية مع حفظ الاختيار واتجاه مناسب لكل لغة.
+- البحث عن التطبيقات وحالات تحميل وخطأ واضحة.
 
 ## التشغيل محلياً
 
@@ -20,11 +22,12 @@ python3 -m http.server 8000
 
 ## English
 
-**Warsha** is an Arabic web page for presenting Android apps, release information, and download links. It uses static web files and supports right-to-left layout.
+**Warsha** is an Android app catalog for releases, downloads, and app details. It is an Arabic-first, bilingual static website with right-to-left Arabic and left-to-right English.
 
 - Lists apps and release details from a data file.
 - Links directly to GitHub release downloads.
-- Responsive interface with light and dark themes.
+- Searchable, mobile-first black and silver interface.
+- Language switching with the correct text direction.
 
 ## إعداد الباك إند
 

@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- identity: أداة بناء APK مرتبطة بسير العمل، أزرق تقني واضح -->
-<title>باني APK | ورشة</title>
-<meta name="description" content="أنشئ ملفات APK عبر سير عمل GitHub Actions.">
+<title data-ar="باني APK | ورشة" data-en="APK Builder | Warsha">باني APK | ورشة</title>
+<meta name="description" data-ar="أنشئ ملفات APK عبر سير عمل GitHub Actions." data-en="Build Android APK files with GitHub Actions." content="أنشئ ملفات APK عبر سير عمل GitHub Actions.">
 <link rel="icon" href="../../icons/bani-apk.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script defer src="../../language.js"></script>
 <style>
   /* ===== THEME: هوية هذا التطبيق. غيّر كل قيمة هنا لتناسبه. القيم الحالية هي هوية ورشة الافتراضية ===== */
   :root {
@@ -36,6 +37,9 @@
   .wrap { max-width:640px; margin:0 auto; }
   .back { color:inherit; font-size:.9rem; font-weight:600; text-decoration:none; display:inline-flex; gap:8px; align-items:center; }
   .back img { width:22px; height:22px; border-radius:6px; }
+  .page-nav { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .language-toggle { min-width:82px; min-height:42px; padding:0 14px; border:1px solid currentColor; border-radius:999px; background:transparent; color:inherit; font:inherit; font-size:.82rem; cursor:pointer; }
+  .language-toggle:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
   .hero { display:flex; gap:18px; align-items:center; margin-top:28px; }
   .icon { width:96px; height:96px; border-radius:calc(var(--radius) * 3.6); border:var(--border); background:var(--panel);
           flex:none; overflow:hidden; box-shadow:var(--shadow); }
@@ -71,35 +75,31 @@
   @media (prefers-reduced-motion: reduce) { .get { transition:none; } }
 </style>
 </head>
-<body data-layout="band">
+<body data-layout="band" data-page-title-ar="باني APK | ورشة" data-page-title-en="APK Builder | Warsha" data-description-ar="أنشئ ملفات APK عبر سير عمل GitHub Actions." data-description-en="Build Android APK files with GitHub Actions.">
 <header class="top"><div class="wrap">
-  <a class="back" href="../../index.html"><img src="../../logo.svg" alt="">ورشة</a>
+  <div class="page-nav"><a class="back" href="../../index.html"><img src="../../logo.svg" alt=""><span data-ar="ورشة" data-en="Warsha">ورشة</span></a><button class="language-toggle" type="button" data-lang-toggle aria-label="Switch language">English</button></div>
   <div class="hero">
     <div class="icon"><img src="../../icons/bani-apk.png" alt=""></div>
     <div>
-      <h1>باني APK</h1>
-      <p class="tagline">أنشئ ملفات APK عبر سير عمل GitHub Actions.</p>
+      <h1 data-ar="باني APK" data-en="APK Builder">باني APK</h1>
+      <p class="tagline" data-ar="أنشئ ملفات APK عبر سير عمل GitHub Actions." data-en="Build Android APK files with GitHub Actions.">أنشئ ملفات APK عبر سير عمل GitHub Actions.</p>
     </div>
   </div>
-  <a class="get" href="https://github.com/mohammedabderahman66-dev/warsha/releases/download/bani-apk-v2.1/bani-apk.apk" rel="noopener">تحميل باني APK</a>
-  <div class="meta"><span>الإصدار 2.1</span><span>1٫1 م.ب</span><span>2 ديسمبر 2026</span></div>
+  <a class="get" href="https://github.com/mohammedabderahman66-dev/warsha/releases/download/bani-apk-v2.1/bani-apk.apk" rel="noopener" data-ar="تحميل باني APK" data-en="Download APK Builder">تحميل باني APK</a>
+  <div class="meta"><span data-ar="الإصدار 2.1" data-en="Version 2.1">الإصدار 2.1</span><span data-ar="1٫1 م.ب" data-en="1.1 MB">1٫1 م.ب</span><span data-ar="2 ديسمبر 2026" data-en="December 2, 2026">2 ديسمبر 2026</span></div>
 </div></header>
 
 <main>
-  <h2>عن التطبيق</h2>
-  <p>باني APK أداة لبناء تطبيقات أندرويد عبر GitHub Actions. يتطلب اتصالًا بالإنترنت لتنفيذ سير العمل.</p>
+  <h2 data-ar="عن التطبيق" data-en="About the app">عن التطبيق</h2>
+  <p data-ar="باني APK أداة لبناء تطبيقات أندرويد عبر GitHub Actions. يتطلب اتصالًا بالإنترنت لتنفيذ سير العمل." data-en="APK Builder creates Android apps through GitHub Actions. An internet connection is required to run the workflow.">باني APK أداة لبناء تطبيقات أندرويد عبر GitHub Actions. يتطلب اتصالًا بالإنترنت لتنفيذ سير العمل.</p>
 
-  <!-- OPTIONAL: changelog. احذف القسم إن لم توجد ملاحظات. -->
-  <h2>الجديد في هذا الإصدار</h2>
-  <p></p>
-
-  <h2>طريقة التثبيت</h2>
+  <h2 data-ar="طريقة التثبيت" data-en="How to install">طريقة التثبيت</h2>
   <ol class="steps">
-    <li>اضغط «تحميل باني APK» وانتظر انتهاء التحميل.</li>
-    <li>افتح الملف من إشعار التحميل أو من مجلد التنزيلات.</li>
-    <li>إذا طلب الهاتف ذلك، اسمح بالتثبيت من هذا المتصفح، ثم اضغط تثبيت.</li>
+    <li data-ar="اضغط «تحميل باني APK» وانتظر انتهاء التحميل." data-en="Tap “Download APK Builder” and wait for the download to finish.">اضغط «تحميل باني APK» وانتظر انتهاء التحميل.</li>
+    <li data-ar="افتح الملف من إشعار التحميل أو من مجلد التنزيلات." data-en="Open the file from the download notification or your Downloads folder.">افتح الملف من إشعار التحميل أو من مجلد التنزيلات.</li>
+    <li data-ar="إذا طلب الهاتف ذلك، اسمح بالتثبيت من هذا المتصفح، ثم اضغط تثبيت." data-en="If prompted, allow installs from this browser, then tap Install.">إذا طلب الهاتف ذلك، اسمح بالتثبيت من هذا المتصفح، ثم اضغط تثبيت.</li>
   </ol>
-  <p class="muted" style="margin-top:16px">قد يعرض الهاتف تحذيرًا لأن التطبيق من خارج المتجر.</p>
+  <p class="muted" style="margin-top:16px" data-ar="قد يعرض الهاتف تحذيرًا لأن التطبيق من خارج المتجر." data-en="Your phone may show a warning because this app is installed outside the app store.">قد يعرض الهاتف تحذيرًا لأن التطبيق من خارج المتجر.</p>
 </main>
 </body>
 </html>
