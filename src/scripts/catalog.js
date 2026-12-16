@@ -20,6 +20,7 @@ function updateFeatured(project) {
   if (!featured) return;
   const identity = featured.querySelector('.featured-identity');
   const icon = featured.querySelector('img');
+  const artIcon = featured.querySelector('[data-featured-art]');
   const name = featured.querySelector('.app-name');
   const meta = featured.querySelector('.app-meta [dir="ltr"]');
   const description = featured.querySelector('.featured-description');
@@ -45,8 +46,11 @@ function updateFeatured(project) {
     description.textContent = project.description || '';
   }
   const image = safeImageUrl(project.icon_url);
-  if (icon && image) icon.src = image;
-  if (icon && image) icon.alt = '';
+  if (image) {
+    if (icon) icon.src = image;
+    if (artIcon) artIcon.src = image;
+  }
+  if (icon) icon.alt = '';
 }
 
 function makeRow(project, index) {

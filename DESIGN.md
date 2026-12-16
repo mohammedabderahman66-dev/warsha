@@ -43,10 +43,11 @@ Use Noto Naskh Arabic for the oversized Arabic heading and Noto Sans Arabic for 
 
 ## Ambient backgrounds and motion refinement
 
-- Keep the near-black canvas and mint accent. Use several very low-opacity radial fields for depth; keep workshop linework inside the featured artwork rather than repeating grids across the full page.
-- The hero copy and featured card use one short entrance each. Catalog rows stay still when they arrive from the live API.
-- One ring in the hero artwork drifts slowly by 4px and 3 degrees. Animate only `transform` and `opacity`; stop all motion under `prefers-reduced-motion`.
-- Keep the same ambient canvas on app and admin routes through the shared stylesheet. Do not add a motion library or animate large background gradients.
+- Keep the near-black canvas and mint accent. Use static, low-opacity radial fields for depth; keep fine workshop linework inside the hero and featured-app artwork rather than repeating a grid across the page.
+- The hero uses the Warsha mark as a quiet focal point. The featured-app artwork shows the real app icon already present in the catalog data; it stays decorative to assistive technology because the same app name and action are available in the card content.
+- The hero copy, hero art, and featured card enter once with opacity and a 10px transform, staggered within 120ms. Catalog rows stay still when they arrive from the live API.
+- One ring in the hero artwork makes a single 4.2-second drift of at most 4px and 2 degrees. Animate only `transform` and `opacity`; stop movement under `prefers-reduced-motion`.
+- Keep the same ambient canvas on app and admin routes through the shared stylesheet. Do not add a motion library, backdrop blur, or animation of large background gradients.
 
 ## Do / don't
 
