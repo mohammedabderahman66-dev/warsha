@@ -1,7 +1,5 @@
 import bundledProjects from './projects.json';
 
-const projectFields = 'id,name,version,size_bytes,updated_at,apk_url,icon_url,description,accent,is_published';
-
 function fromDatabase(row) {
   const bundled = bundledProjects.find((project) => project.slug === row.id);
   const previousRelease = bundled?.releases?.[0] ?? {};
@@ -28,31 +26,9 @@ function fromDatabase(row) {
   };
 }
 
-/** Read the published catalog at build time; bundled copy keeps builds usable offline. */
-export async function loadCatalog(url, publishableKey) {
-  if (!url || !publishableKey) return bundledProjects;
-
-  try {
-    const endpoint = new URL('/rest/v1/projects', url);
-    endpoint.searchParams.set('select', projectFields);
-    endpoint.searchParams.set('is_published', 'eq.true');
-    endpoint.searchParams.set('order', 'updated_at.desc');
-
-    const response = await fetch(endpoint, {
-      headers: {
-        apikey: publishableKey,
-        authorization: `Bearer ${publishableKey}`,
-      },
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!response.ok) throw new Error(`Catalog request returned ${response.status}`);
-
-    const rows = await response.json();
-    if (!Array.isArray(rows)) throw new Error('Catalog response was not a list');
-    if (rows.length === 0) return bundledProjects;
-    return rows.map(fromDatabase);
-  } catch (error) {
-    console.warn('Supabase catalog unavailable during build; using bundled catalog.');
-    return bundledProjects;
-  }
+/** Use build-time content as the first paint and offline fallback. */
+export function loadCatalog() {
+  return bundledProjects;
 }
+
+export { fromDatabase };

@@ -9,5 +9,8 @@
   },
   "devDependencies": {
     "astro": "^7.4.1"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.1"
   }
 }

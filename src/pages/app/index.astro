@@ -1,0 +1,41 @@
+---
+import '../../styles/home.css';
+import '../../styles/app.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const asset = (path) => `${base}${path}`;
+---
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#080b0e" />
+    <meta name="description" data-ar="تفاصيل التطبيق وتقييماته في ورشة." data-en="App details and ratings on Warsha." content="تفاصيل التطبيق وتقييماته في ورشة." />
+    <meta name="warsha-base" content={base} />
+    <title data-ar="تفاصيل التطبيق — ورشة" data-en="App details — Warsha">تفاصيل التطبيق — ورشة</title>
+    <link rel="icon" href={asset('warsha-mark.svg')} type="image/svg+xml" />
+    <script src={asset('language.js')} defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-ar="انتقل إلى المحتوى" data-en="Skip to content">انتقل إلى المحتوى</a>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href={base}>
+          <span class="brand-mark" aria-hidden="true"><img src={asset('warsha-mark.svg')} alt="" width="24" height="24" /></span>
+          <span class="brand-name" data-ar="ورشة" data-en="Warsha">ورشة</span>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-caption" data-ar="تفاصيل التطبيق" data-en="App details">تفاصيل التطبيق</span>
+        </a>
+        <button class="language-toggle" type="button" data-lang-toggle aria-label="التبديل إلى الإنجليزية">English</button>
+      </header>
+      <main id="main" class="app-detail" aria-live="polite" aria-busy="true">
+        <p class="detail-status" id="page-status" data-ar="جارٍ تحميل التطبيق…" data-en="Loading app…">جارٍ تحميل التطبيق…</p>
+        <div id="project-view" hidden></div>
+        <div id="download-counter-slot" data-download-counter-slot hidden aria-hidden="true"></div>
+      </main>
+      <footer class="footer"><span class="footer-brand" data-ar="ورشة — تطبيقات من عبد الرحمن" data-en="Warsha — Apps by Abdulrahman">ورشة — تطبيقات من عبد الرحمن</span><span class="footer-note" data-ar="صُنعت بعناية، لتُستخدم كل يوم." data-en="Made with care, for everyday use.">صُنعت بعناية، لتُستخدم كل يوم.</span></footer>
+    </div>
+    <script>import '../../scripts/app-detail.js';</script>
+  </body>
+</html>

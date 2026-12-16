@@ -41,6 +41,13 @@ Use Noto Naskh Arabic for the oversized Arabic heading and Noto Sans Arabic for 
 - Only transform and opacity are animated. `prefers-reduced-motion` disables movement and transitions.
 - The icon wrappers reserve `app-icon-<slug>` names. Astro's client router and matching project page names are deferred until Phase 3 so this phase does not add client runtime to static pages.
 
+## Ambient backgrounds and motion refinement
+
+- Keep the near-black canvas and mint accent. Use several very low-opacity radial fields for depth; keep workshop linework inside the featured artwork rather than repeating grids across the full page.
+- The hero copy and featured card use one short entrance each. Catalog rows stay still when they arrive from the live API.
+- One ring in the hero artwork drifts slowly by 4px and 3 degrees. Animate only `transform` and `opacity`; stop all motion under `prefers-reduced-motion`.
+- Keep the same ambient canvas on app and admin routes through the shared stylesheet. Do not add a motion library or animate large background gradients.
+
 ## Do / don't
 
 **Do:** keep Arabic first and RTL, use shared mint only for Warsha controls, use app icons to carry project colors, retain visible focus, provide a skip link, keep actions at least 44px tall, and keep all content present without JavaScript.

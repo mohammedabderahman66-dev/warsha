@@ -1,0 +1,39 @@
+const configuration = {
+  url: import.meta.env.PUBLIC_SUPABASE_URL || 'https://tswumyjonfezqbajozke.supabase.co',
+  key: import.meta.env.PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_H4yQCXt7HRFDXTkS-9MSjQ_81l07YDe',
+};
+
+let clientPromise;
+
+export async function publicQuery(resource, parameters = {}) {
+  const endpoint = new URL(`/rest/v1/${resource}`, configuration.url);
+  for (const [key, value] of Object.entries(parameters)) endpoint.searchParams.set(key, value);
+  const response = await fetch(endpoint, {
+    headers: {
+      apikey: configuration.key,
+      authorization: `Bearer ${configuration.key}`,
+    },
+  });
+  if (!response.ok) throw new Error(`Supabase request returned ${response.status}`);
+  return response.json();
+}
+
+export function getSupabaseClient() {
+  if (!configuration.key) return Promise.reject(new Error('Supabase public key is not configured.'));
+  clientPromise ??= import('@supabase/supabase-js').then(({ createClient }) => createClient(
+    configuration.url,
+    configuration.key,
+    { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } },
+  ));
+  return clientPromise;
+}
+
+export function safeImageUrl(value) {
+  if (typeof value !== 'string') return '';
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' ? url.href : '';
+  } catch {
+    return '';
+  }
+}
