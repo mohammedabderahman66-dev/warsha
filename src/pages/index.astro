@@ -1,112 +1,44 @@
 ---
-import { loadCatalog } from '../data/catalog.js';
-import '../styles/home.css';
+import '../styles/store.css';
+import { copy } from '../data/copy.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const asset = (path) => `${base}${path}`;
-const releaseFor = (project) => project.releases[0];
-const projects = loadCatalog();
-const [featuredProject, ...moreProjects] = projects;
+const mark = 'M5 7l3.5 11L12 11l3.5 7L19 7';
 ---
 
 <!doctype html>
-<html lang="ar" dir="rtl" data-type="software">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#080b0e" />
+    <meta name="theme-color" content="#0b0b0b" />
     <meta name="warsha-base" content={base} />
-    <meta name="page-type" content="software" />
-    <meta name="site-kind" content="software" />
-    <meta name="description" data-ar="ورشة، تطبيقات أندرويد عملية صُنعت بعناية لترافق يومك." data-en="Warsha: practical Android apps, made with care for your everyday." content="ورشة، تطبيقات أندرويد عملية صُنعت بعناية لترافق يومك." />
-    <title data-ar="ورشة — تطبيقات نافعة، صُنعت بعناية" data-en="Warsha — Useful apps, made with care">ورشة — تطبيقات نافعة، صُنعت بعناية</title>
+    <meta name="description" content="ورشة: متجر عربي لتطبيقات أندرويد، مع رابط تنزيل مباشر لكل تطبيق." />
+    <title>ورشة | متجر تطبيقات أندرويد</title>
     <link rel="icon" href={asset('warsha-mark.svg')} type="image/svg+xml" />
     <link rel="preload" href={asset('fonts/noto-sans-arabic-arabic.woff2')} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={asset('fonts/noto-naskh-arabic-arabic.woff2')} as="font" type="font/woff2" crossorigin />
-    <script src={asset('language.js')} defer></script>
+    <script is:inline>
+      try { var t = localStorage.getItem('warsha:theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (_) {}
+    </script>
   </head>
   <body>
-    <!-- software / app catalogue / visual rhythm: quiet hero, app artwork, compact library -->
-    <a class="skip-link" href="#main" data-ar="انتقل إلى المحتوى" data-en="Skip to content">انتقل إلى المحتوى</a>
-    <div class="page-shell" id="top">
-      <header class="topbar">
-        <a class="brand" href={base}>
-          <span class="brand-mark" aria-hidden="true"><img src={asset('warsha-mark.svg')} alt="" width="36" height="36" /></span>
-          <span class="brand-name" data-ar="ورشة" data-en="Warsha">ورشة</span>
-          <span class="brand-divider" aria-hidden="true"></span>
-          <span class="brand-caption" data-ar="تطبيقات أندرويد" data-en="Android apps">تطبيقات أندرويد</span>
-        </a>
-        <button class="language-toggle" type="button" data-lang-toggle aria-label="Switch to English">English</button>
-      </header>
-
-      <main id="main">
-        <section class="hero" aria-labelledby="hero-title">
-          <div class="hero-copy">
-            <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span><span data-ar="صُنعت هنا، لترافقك" data-en="Made here, ready for you">صُنعت هنا، لترافقك</span></p>
-            <h1 id="hero-title"><span data-ar="أدواتٌ نافعة." data-en="Useful apps.">أدواتٌ نافعة.</span><span class="hero-title-accent" data-ar="بلا تعقيد." data-en="No fuss.">بلا تعقيد.</span></h1>
-            <div class="hero-bottom">
-              <p class="hero-description" data-ar="تطبيقات أندرويد صغيرة وعملية، نصنعها بعناية ونضعها مباشرة بين يديك." data-en="Small, practical Android apps. Carefully made and ready to use.">تطبيقات أندرويد صغيرة وعملية، نصنعها بعناية ونضعها مباشرة بين يديك.</p>
-              <a class="hero-link" href="#apps"><span data-ar="تصفّح المكتبة" data-en="Browse the library">تصفّح المكتبة</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
-            </div>
-          </div>
-          <div class="hero-art" aria-hidden="true">
-            <span class="art-field"></span>
-            <span class="art-rail art-rail-a"></span><span class="art-rail art-rail-b"></span>
-            <span class="art-axis art-axis-x"></span><span class="art-axis art-axis-y"></span>
-            <span class="art-wordmark">و</span>
-            <span class="art-serial"><span>W</span><i></i>01</span>
-          </div>
-        </section>
-
-        <section class="catalog" id="apps" aria-labelledby="catalog-title">
-          <div class="catalog-heading">
-            <div class="catalog-title-group">
-              <p class="section-label" data-ar="تطبيقاتنا" data-en="Our apps">تطبيقاتنا</p>
-              <h2 id="catalog-title" data-ar="اختر ما يناسبك" data-en="Find what you need">اختر ما يناسبك</h2>
-            </div>
-            <span class="catalog-count"><span class="count-number">{String(projects.length).padStart(2, '0')}</span><span data-ar="تطبيقات" data-en="apps">تطبيقات</span></span>
-          </div>
-
-          {featuredProject && <>
-            <article class="featured-card" aria-labelledby="featured-name">
-              <div class="featured-content">
-                <p class="card-kicker"><span class="status-dot" aria-hidden="true"></span><span data-ar="اختيار ورشة" data-en="From the studio">اختيار ورشة</span></p>
-                <a class="featured-identity" href={asset(`app/?id=${encodeURIComponent(featuredProject.slug)}`)}>
-                  <span class="app-icon-wrap featured-icon" transition:name={`app-icon-${featuredProject.slug}`}><img class="app-icon" src={asset(featuredProject.icon.replace(/^\//, ''))} alt="" width="72" height="72" fetchpriority="high" /></span>
-                  <span class="app-title-wrap"><span class="app-name" id="featured-name" dir="auto" data-ar={featuredProject.name} data-en={featuredProject.nameEn ?? featuredProject.name}>{featuredProject.name}</span><span class="app-meta"><span data-ar="أندرويد" data-en="Android">أندرويد</span><span class="meta-separator" aria-hidden="true"></span><span dir="ltr">v{releaseFor(featuredProject).version}</span></span></span>
-                </a>
-                <p class="featured-description" data-ar={featuredProject.shortDescription} data-en={featuredProject.shortDescriptionEn ?? featuredProject.shortDescription}>{featuredProject.shortDescription}</p>
-                <div class="featured-actions">
-                  <a class="button button-primary" data-download href={releaseFor(featuredProject).apkUrl}><span data-ar="تنزيل التطبيق" data-en="Download app">تنزيل التطبيق</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M4 13.5v2A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5v-2" /></svg></a>
-                  <a class="details-link" data-details href={asset(`app/?id=${encodeURIComponent(featuredProject.slug)}`)}><span data-ar="عن التطبيق" data-en="About this app">عن التطبيق</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" /></svg></a>
-                </div>
-              </div>
-              <div class="featured-art" aria-hidden="true">
-                <span class="featured-art-line"></span>
-                <span class="featured-orbit featured-orbit-a"></span><span class="featured-orbit featured-orbit-b"></span>
-                <span class="featured-icon-stage"><img data-featured-art class="app-icon" src={asset(featuredProject.icon.replace(/^\//, ''))} alt="" width="96" height="96" fetchpriority="high" /></span>
-                <span class="featured-number">01 <i></i> APP</span>
-              </div>
-            </article>
-          </>}
-
-          {moreProjects.length > 0 && <section class="more-apps" aria-labelledby="more-title">
-            <div class="more-heading"><h3 id="more-title" data-ar="من المكتبة" data-en="More from Warsha">من المكتبة</h3><span class="more-rule" aria-hidden="true"></span></div>
-            <div class="app-list">
-              {moreProjects.map((project, index) => <article class="app-row" style={`--row-order:${index}`}>
-                <a class="app-identity" href={asset(`app/?id=${encodeURIComponent(project.slug)}`)}>
-                  <span class="app-icon-wrap" transition:name={`app-icon-${project.slug}`}><img class="app-icon" src={asset(project.icon.replace(/^\//, ''))} alt="" width="52" height="52" loading="lazy" /></span>
-                  <span class="app-title-wrap"><span class="app-name" dir="auto" data-ar={project.name} data-en={project.nameEn ?? project.name}>{project.name}</span><span class="app-description" data-ar={project.shortDescription} data-en={project.shortDescriptionEn ?? project.shortDescription}>{project.shortDescription}</span></span>
-                </a>
-                <div class="row-actions"><a class="row-details" href={asset(`app/?id=${encodeURIComponent(project.slug)}`)}><span data-ar="التفاصيل" data-en="Details">التفاصيل</span></a><a class="row-download" href={releaseFor(project).apkUrl}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M4 13.5v2A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5v-2" /></svg><span class="visually-hidden" data-ar={`تنزيل ${project.name}`} data-en={`Download ${project.name}`}>تنزيل {project.name}</span></a></div>
-              </article>)}
-            </div>
-          </section>}
-        </section>
-      </main>
-
-      <footer class="footer"><span class="footer-brand" data-ar="ورشة — تطبيقات من عبد الرحمن" data-en="Warsha — Apps by Abdulrahman">ورشة — تطبيقات من عبد الرحمن</span><span class="footer-note" data-ar="صُنعت بعناية، لتُستخدم كل يوم." data-en="Made with care, for everyday use.">صُنعت بعناية، لتُستخدم كل يوم.</span></footer>
+    <a class="skip-link" href="#view">انتقل إلى المحتوى</a>
+    <div class="splash" id="splash" role="status" aria-label="جارٍ التحميل">
+      <div class="splash-inner">
+        <span class="logo-big" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={mark} /></svg></span>
+        <h2>{copy.brand}</h2>
+        <p>{copy.splash}</p>
+        <span class="spinner" aria-hidden="true"></span>
+      </div>
+      <span class="glow-lines" aria-hidden="true"></span>
     </div>
-    <script>import '../scripts/catalog.js';</script>
+    <div class="app">
+      <main id="view" tabindex="-1"></main>
+      <nav class="nav" id="nav" aria-label="التنقل الرئيسي" hidden></nav>
+    </div>
+    <div id="overlay"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <script>import '../scripts/store.js';</script>
   </body>
 </html>

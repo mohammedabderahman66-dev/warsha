@@ -36,7 +36,7 @@ Astro 7 ثابت، base=/warsha، نشر GitHub Pages (main و redesign). الب
 ## الخطوات (حدّث الحالة)
 - [x] 1. بيانات: category في projects.json + src/data/copy.js
 - [x] 2. store.css (متغيرات الثيمين، الشريط السفلي، البطاقات)
-- [ ] 3. index.astro (الهيكل: splash، حاوية، الشريط) + app/index.astro تحويل
+- [x] 3. index.astro (الهيكل: splash، حاوية، الشريط) + app/index.astro تحويل
 - [ ] 4. store.js: الراوتر + الرئيسية + التصنيفات + البحث
 - [ ] 5. store.js: التفاصيل (3 تبويبات + مراجعات)
 - [ ] 6. store.js: تحميلاتي + المفضلة + الإشعارات + الإعدادات + المظهر + حول + الختام
@@ -48,3 +48,4 @@ Astro 7 ثابت، base=/warsha، نشر GitHub Pages (main و redesign). الب
 
 - الخطوة 1 تمت: category=tools في projects.json، وsrc/data/copy.js فيه كل النصوص (دوال مثل copy.categories.count و copy.time.* موجودة). يجب أن يستخدم store.js هذه المفاتيح حرفيًا.
 - الخطوة 2 تمت: src/styles/store.css جاهز. الأصناف: .app .screen(.no-nav) .topbar(.home-bar) .iconbtn(.back,.is-on) .logo .splash .closing .banner .glow-lines .btn(.btn-primary,.btn-block,.btn-text,.btn-danger) .section-head .stack .card .cat-grid .cat-tile .cat-row .chips .chip[aria-pressed] .app-row(.main) .app-icon(.lg) .app-text .app-name .app-sub .row-btn(.is-on,.danger) .tiles .tile .searchbox .tag-list .tag .detail-head .facts .tabs .tab[aria-selected] .prose .steps .info-list .stars .star(.is-on) .rating-big .comment textarea .status(.err,.ok) .install-bar .list .list-item[aria-checked] .radio .about-box .empty .notif .dot .skeleton .nav a[aria-current=page] .sheet-wrap .sheet .toast. الثيم عبر html[data-theme=dark|light] أو بدونه (تلقائي).
+- الخطوة 3 تمت: index.astro فيه #splash و#view (main) و#nav (hidden حتى يفعّله الراوتر) و#overlay و#toast، ويستورد ../scripts/store.js (غير موجود بعد: الخطوة 4). الثيم المحفوظ في localStorage بالمفتاح warsha:theme (dark|light، والتلقائي = حذف المفتاح). app/index.astro يحوّل إلى #/app/ID. أيقونة الشعار: مسار SVG 'M5 7l3.5 11L12 11l3.5 7L19 7' في viewBox 24.
