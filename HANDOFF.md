@@ -34,7 +34,7 @@ Astro 7 ثابت، base=/warsha، نشر GitHub Pages (main و redesign). الب
 - النصوص: عربية بسيطة طبيعية، كلها في src/data/copy.js. ممنوع: الأول، أفضل، بجودة عالية، تجربة مميزة، عالم، بين يديك، اكتشف، رحلة، أي ادعاء بلا دليل. مثال: "متجر عربي لتطبيقات أندرويد".
 
 ## الخطوات (حدّث الحالة)
-- [ ] 1. بيانات: category في projects.json + src/data/copy.js
+- [x] 1. بيانات: category في projects.json + src/data/copy.js
 - [ ] 2. store.css (متغيرات الثيمين، الشريط السفلي، البطاقات)
 - [ ] 3. index.astro (الهيكل: splash، حاوية، الشريط) + app/index.astro تحويل
 - [ ] 4. store.js: الراوتر + الرئيسية + التصنيفات + البحث
@@ -45,3 +45,5 @@ Astro 7 ثابت، base=/warsha، نشر GitHub Pages (main و redesign). الب
 
 ## ملاحظات الجلسات
 (أضف سطرًا بعد كل خطوة: ما تم، ما تبقى، أي مشكلة)
+
+- الخطوة 1 تمت: category=tools في projects.json، وsrc/data/copy.js فيه كل النصوص (دوال مثل copy.categories.count و copy.time.* موجودة). يجب أن يستخدم store.js هذه المفاتيح حرفيًا.
