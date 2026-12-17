@@ -35,7 +35,7 @@ Astro 7 ثابت، base=/warsha، نشر GitHub Pages (main و redesign). الب
 
 ## الخطوات (حدّث الحالة)
 - [x] 1. بيانات: category في projects.json + src/data/copy.js
-- [ ] 2. store.css (متغيرات الثيمين، الشريط السفلي، البطاقات)
+- [x] 2. store.css (متغيرات الثيمين، الشريط السفلي، البطاقات)
 - [ ] 3. index.astro (الهيكل: splash، حاوية، الشريط) + app/index.astro تحويل
 - [ ] 4. store.js: الراوتر + الرئيسية + التصنيفات + البحث
 - [ ] 5. store.js: التفاصيل (3 تبويبات + مراجعات)
@@ -47,3 +47,4 @@ Astro 7 ثابت، base=/warsha، نشر GitHub Pages (main و redesign). الب
 (أضف سطرًا بعد كل خطوة: ما تم، ما تبقى، أي مشكلة)
 
 - الخطوة 1 تمت: category=tools في projects.json، وsrc/data/copy.js فيه كل النصوص (دوال مثل copy.categories.count و copy.time.* موجودة). يجب أن يستخدم store.js هذه المفاتيح حرفيًا.
+- الخطوة 2 تمت: src/styles/store.css جاهز. الأصناف: .app .screen(.no-nav) .topbar(.home-bar) .iconbtn(.back,.is-on) .logo .splash .closing .banner .glow-lines .btn(.btn-primary,.btn-block,.btn-text,.btn-danger) .section-head .stack .card .cat-grid .cat-tile .cat-row .chips .chip[aria-pressed] .app-row(.main) .app-icon(.lg) .app-text .app-name .app-sub .row-btn(.is-on,.danger) .tiles .tile .searchbox .tag-list .tag .detail-head .facts .tabs .tab[aria-selected] .prose .steps .info-list .stars .star(.is-on) .rating-big .comment textarea .status(.err,.ok) .install-bar .list .list-item[aria-checked] .radio .about-box .empty .notif .dot .skeleton .nav a[aria-current=page] .sheet-wrap .sheet .toast. الثيم عبر html[data-theme=dark|light] أو بدونه (تلقائي).
