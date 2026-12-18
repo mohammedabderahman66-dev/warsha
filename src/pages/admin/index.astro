@@ -35,7 +35,10 @@ const asset = (path) => `${base}${path}`;
         <h1 class="admin-title" data-ar="لوحة الإدارة" data-en="Admin panel">لوحة الإدارة</h1>
         <p id="admin-status" class="detail-status" role="status" aria-live="polite" data-ar="جارٍ التحقق من الحساب…" data-en="Checking account…">جارٍ التحقق من الحساب…</p>
         <section id="admin-login" class="admin-login" hidden>
-          <p class="muted" data-ar="سجّل الدخول بحساب مخوّل لإدارة ورشة." data-en="Sign in with an account authorized to manage Warsha.">سجّل الدخول بحساب مخوّل لإدارة ورشة.</p>
+          <form id="admin-email-form" class="admin-form" novalidate>
+            <label><span data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</span><input name="email" type="email" dir="ltr" autocomplete="email" required /></label>
+            <button type="submit" class="button" data-ar="إرسال رابط الدخول" data-en="Send sign-in link">إرسال رابط الدخول</button>
+          </form>
           <div class="admin-actions">
             <button type="button" class="button button-secondary" data-provider="google" data-ar="المتابعة باستخدام Google" data-en="Continue with Google">المتابعة باستخدام Google</button>
             <button type="button" class="button button-secondary" data-provider="github" data-ar="المتابعة باستخدام GitHub" data-en="Continue with GitHub">المتابعة باستخدام GitHub</button>

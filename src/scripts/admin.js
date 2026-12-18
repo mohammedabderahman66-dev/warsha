@@ -1,4 +1,4 @@
-import { getSupabaseClient, safeImageUrl } from '../lib/supabase.js';
+import { getSupabaseClient, safeImageUrl, enabledProviders } from '../lib/supabase.js';
 
 const base = document.querySelector('meta[name="warsha-base"]')?.content || '/';
 const status = document.getElementById('admin-status');
@@ -10,6 +10,7 @@ let supabase;
 let language = document.documentElement.lang === 'en' ? 'en' : 'ar';
 const messages = {
   ar: {
+    linkSent: 'أرسلنا رابط الدخول إلى بريدك. افتحه من هذا المتصفح نفسه.', emailInvalid: 'اكتب بريدًا إلكترونيًا صحيحًا.', linkFailed: 'تعذر إرسال الرابط. حاول بعد قليل.',
     checking: 'جارٍ التحقق من الحساب…', signIn: 'سجّل الدخول بحساب مخوّل لإدارة ورشة.',
     denied: 'هذا الحساب غير مخوّل لإدارة ورشة.', ready: 'تم التحقق من صلاحية الإدارة.',
     config: 'تعذّر الاتصال بخدمة الإدارة. راجع إعداد الاتصال.',
@@ -20,6 +21,7 @@ const messages = {
     pending: 'بانتظار المراجعة', working: 'جارٍ الحفظ…', loading: 'جارٍ تحميل التعليقات…', editLoaded: 'تم تحميل بيانات التطبيق الموجود للتعديل.',
   },
   en: {
+    linkSent: 'We sent a sign-in link to your email. Open it in this same browser.', emailInvalid: 'Enter a valid email address.', linkFailed: 'Could not send the link. Try again shortly.',
     checking: 'Checking account…', signIn: 'Sign in with an account authorized to manage Warsha.',
     denied: 'This account is not authorized to manage Warsha.', ready: 'Admin access verified.',
     config: 'Could not connect to the admin service. Check the connection settings.',
@@ -46,6 +48,14 @@ function relation(row) { return Array.isArray(row) ? row[0] : row; }
 function imageExtension(file) {
   const known = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/avif': 'avif' };
   return known[file.type] || '';
+}
+
+async function signInWithEmail(event) {
+  event.preventDefault();
+  const email = event.currentTarget.elements.email.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setStatus(copy().emailInvalid, true); return; }
+  const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}${base}admin/` } });
+  if (error) setStatus(copy().linkFailed, true); else setStatus(copy().linkSent);
 }
 
 async function signIn(provider) {
@@ -202,12 +212,18 @@ async function setCommentStatus(id, nextStatus, card) {
 async function initialize() {
   try {
     supabase = await getSupabaseClient();
-    const { data, error } = await supabase.auth.getUser();
+    const { data: current } = await supabase.auth.getSession();
+    const { data, error } = current.session ? await supabase.auth.getUser() : { data: { user: null }, error: null };
     if (error) throw error;
     if (!data.user) {
       login.hidden = false;
       setStatus(copy().signIn);
-      document.querySelectorAll('[data-provider]').forEach((button) => button.addEventListener('click', () => signIn(button.dataset.provider)));
+      document.getElementById('admin-email-form').addEventListener('submit', signInWithEmail);
+      const enabled = await enabledProviders();
+      document.querySelectorAll('[data-provider]').forEach((button) => {
+        button.style.display = enabled.includes(button.dataset.provider) ? '' : 'none';
+        button.addEventListener('click', () => signIn(button.dataset.provider));
+      });
       return;
     }
     const adminCheck = await supabase.from('admin_users').select('user_id').eq('user_id', data.user.id).maybeSingle();
