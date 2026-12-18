@@ -44,6 +44,12 @@ export function loginScreen(mode, opts = {}) {
         <div id="gate-sent" hidden>
           <h1>${L.sentTitle}</h1>
           <p class="gate-sub" id="gate-sent-text"></p>
+          <form id="gate-code-form" class="gate-code" novalidate>
+            <label class="lbl" for="gate-code">${L.codeLabel}</label>
+            <input id="gate-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="10" placeholder="${L.codePlaceholder}">
+            <p class="status err" id="gate-code-msg" role="status"></p>
+            <button class="btn btn-primary btn-block" type="submit" id="gate-code-submit"><span>${L.verify}</span></button>
+          </form>
           <p class="status ok" id="gate-sent-msg" role="status"></p>
           <div class="stack">
             <button class="btn btn-block" type="button" id="gate-resend">${L.resend}</button>
@@ -57,7 +63,7 @@ export function loginScreen(mode, opts = {}) {
   </div>`;
 }
 
-export async function initLogin(mode) {
+export async function initLogin(mode, opts = {}) {
   const signup = mode === 'signup';
   const form = document.getElementById('gate-form');
   if (!form) return;
@@ -110,6 +116,26 @@ export async function initLogin(mode) {
     event.currentTarget.disabled = true;
     try { await send(); note.className = 'status ok'; note.textContent = L.resent; } catch (error) { note.className = 'status err'; note.textContent = failure(error); }
     event.currentTarget.disabled = false;
+  });
+  document.getElementById('gate-code-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const codeMsg = document.getElementById('gate-code-msg');
+    const button = document.getElementById('gate-code-submit');
+    const token = document.getElementById('gate-code').value.replace(/\s+/g, '');
+    codeMsg.textContent = '';
+    if (!/^\d{6,10}$/.test(token)) { codeMsg.textContent = L.codeFormat; return; }
+    button.disabled = true;
+    try {
+      const client = await getSupabaseClient();
+      let result = await client.auth.verifyOtp({ email, token, type: 'email' });
+      if (result.error) result = await client.auth.verifyOtp({ email, token, type: 'signup' });
+      if (result.error) throw result.error;
+      history.replaceState(null, '', location.pathname + (opts.admin ? '' : '#/'));
+      location.reload();
+    } catch {
+      codeMsg.textContent = L.codeInvalid;
+      button.disabled = false;
+    }
   });
   document.getElementById('gate-change').addEventListener('click', () => { sent.hidden = true; form.hidden = false; input.focus(); });
 

@@ -62,7 +62,7 @@ const logo = `<a class="logo" href="${BASE}"><span class="logo-mark"><svg viewBo
 /* ---------- الدخول ---------- */
 function showLogin() {
   root.innerHTML = `<div class="screen no-nav">${loginScreen('login', { admin: true, home: BASE })}</div>`;
-  initLogin('login');
+  initLogin('login', { admin: true });
 }
 
 function showDenied(email) {
