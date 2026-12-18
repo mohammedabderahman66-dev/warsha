@@ -224,28 +224,28 @@ label.lbl { display: block; font-weight: 600; margin-bottom: 6px; }
 .cat-row .ico svg { width: 24px; height: 24px; }
 
 /* شاشة الدخول */
-.gate { min-height: 100dvh; display: grid; align-content: start; gap: 16px; padding: calc(env(safe-area-inset-top) + 14px) 0 24px; }
+.gate { min-height: 100dvh; display: grid; align-content: start; gap: 12px; padding: calc(env(safe-area-inset-top) + 14px) 0 24px; }
 .gate-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.gate-top .logo { font-size: 24px; }
-.gate-alt { min-height: 42px; padding: 0 18px; border-radius: 12px; font-size: 15px; }
-.gate-card { background: var(--card); border: 1px solid var(--line); border-radius: 26px; overflow: hidden; margin-top: 6px; }
-.gate-body { padding: 26px 16px 18px; text-align: center; }
-.gate-body h1 { font-size: 30px; font-weight: 800; line-height: 1.3; }
-.gate-sub { color: var(--muted); font-size: 17px; margin: 4px 0 18px; }
-.gate-providers { display: grid; gap: 10px; }
-.prov { width: 100%; min-height: 54px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 17px; font-weight: 600; }
+.gate-top .logo { font-size: 20px; }
+.gate-alt { min-height: 36px; padding: 0 14px; border-radius: 10px; font-size: 14px; }
+.gate-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; margin-top: 4px; }
+.gate-body { padding: 18px 12px 12px; text-align: center; }
+.gate-body h1 { font-size: 20px; font-weight: 800; line-height: 1.3; }
+.gate-sub { color: var(--muted); font-size: 14px; margin: 2px 0 12px; }
+.gate-providers { display: grid; gap: 8px; }
+.prov { width: 100%; min-height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; font-weight: 600; }
 .prov:active { transform: scale(.985); }
-.gate-or { display: flex; align-items: center; gap: 14px; color: var(--muted); margin: 18px 0 4px; }
+.gate-or { display: flex; align-items: center; gap: 14px; color: var(--muted); margin: 12px 0 2px; font-size: 13px; }
 .gate-or::before, .gate-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.gate-field { text-align: start; margin-top: 14px; }
-.gate-field input { width: 100%; min-height: 54px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); padding: 0 14px; font-size: 17px; text-align: start; }
+.gate-field { text-align: start; margin-top: 8px; }
+.gate-field input { width: 100%; min-height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); padding: 0 12px; font-size: 15px; text-align: start; }
 .gate-field input::placeholder { color: var(--muted); opacity: .8; }
 .gate-field input:focus-visible { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
-.gate-body .status { margin: 10px 0 12px; text-align: start; }
-.gate-body .btn-block { min-height: 54px; }
-.gate-foot { background: color-mix(in srgb, var(--card) 70%, var(--bg)); border-top: 1px solid var(--line); padding: 18px 16px; text-align: center; color: var(--muted); }
+.gate-body .status { margin: 6px 0 8px; text-align: start; }
+.gate-body .btn-block { min-height: 42px; font-size: 15px; }
+.gate-foot { background: color-mix(in srgb, var(--card) 70%, var(--bg)); border-top: 1px solid var(--line); padding: 12px; text-align: center; color: var(--muted); font-size: 14px; }
 .gate-foot a { color: var(--accent-text); font-weight: 700; }
-.gate-note { text-align: center; color: var(--muted); font-size: 14px; padding: 6px 12px 0; }
+.gate-note { text-align: center; color: var(--muted); font-size: 12px; padding: 6px 12px 0; }
 .prov-badge { width: 22px; height: 22px; border-radius: 6px; display: inline-grid; place-items: center; color: #fff; font-size: 13px; font-weight: 800; line-height: 1; }
 
 /* لوحة الإدارة */
@@ -278,5 +278,5 @@ label.lbl { display: block; font-weight: 600; margin-bottom: 6px; }
 .adm-form { padding-bottom: 8px; }
 
 .gate-code { text-align: start; display: grid; gap: 8px; margin: 14px 0; }
-.gate-code input { width: 100%; min-height: 58px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); text-align: center; font-size: 26px; letter-spacing: .35em; }
+.gate-code input { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); text-align: center; font-size: 22px; letter-spacing: .35em; }
 .gate-code input:focus-visible { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
