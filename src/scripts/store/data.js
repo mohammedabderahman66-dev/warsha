@@ -32,7 +32,7 @@ function fromRow(row) {
 
 const KEY = 'warsha:apps';
 
-/** Instant data for the first paint: last live response of this session, else the bundled catalog. */
+// بيانات أول عرض: آخر استجابة حية في الجلسة، وإلا الكتالوج المضمّن
 export function peekApps() {
   try { const c = JSON.parse(sessionStorage.getItem(KEY)); if (Array.isArray(c) && c.length) return c; } catch { /* no cache */ }
   return local.map(fromLocal);
