@@ -49,3 +49,20 @@ Astro 7 ثابت، base=/warsha، نشر GitHub Pages (main و redesign). الب
 - الخطوة 1 تمت: category=tools في projects.json، وsrc/data/copy.js فيه كل النصوص (دوال مثل copy.categories.count و copy.time.* موجودة). يجب أن يستخدم store.js هذه المفاتيح حرفيًا.
 - الخطوة 2 تمت: src/styles/store.css جاهز. الأصناف: .app .screen(.no-nav) .topbar(.home-bar) .iconbtn(.back,.is-on) .logo .splash .closing .banner .glow-lines .btn(.btn-primary,.btn-block,.btn-text,.btn-danger) .section-head .stack .card .cat-grid .cat-tile .cat-row .chips .chip[aria-pressed] .app-row(.main) .app-icon(.lg) .app-text .app-name .app-sub .row-btn(.is-on,.danger) .tiles .tile .searchbox .tag-list .tag .detail-head .facts .tabs .tab[aria-selected] .prose .steps .info-list .stars .star(.is-on) .rating-big .comment textarea .status(.err,.ok) .install-bar .list .list-item[aria-checked] .radio .about-box .empty .notif .dot .skeleton .nav a[aria-current=page] .sheet-wrap .sheet .toast. الثيم عبر html[data-theme=dark|light] أو بدونه (تلقائي).
 - الخطوة 3 تمت: index.astro فيه #splash و#view (main) و#nav (hidden حتى يفعّله الراوتر) و#overlay و#toast، ويستورد ../scripts/store.js (غير موجود بعد: الخطوة 4). الثيم المحفوظ في localStorage بالمفتاح warsha:theme (dark|light، والتلقائي = حذف المفتاح). app/index.astro يحوّل إلى #/app/ID. أيقونة الشعار: مسار SVG 'M5 7l3.5 11L12 11l3.5 7L19 7' في viewBox 24.
+
+## تقسيم العمل (قرار المستخدم الأخير)
+- **كلود الفرونت إند** (جلسة أخرى): الخطوات 4 إلى 8 أعلاه. لم يُكتب src/scripts/store.js ولا أي ملف تحت src/scripts/store/ بعد.
+- **كلود الباك إند** (هذه الجلسة): انظر قسم "الباك إند" في آخر الملف. لا يلمس أي ملف في src/pages أو src/styles أو src/scripts.
+- كل جلسة تحدّث قسمها فقط، وتعمل `git pull --rebase` قبل الدفع لتجنب التعارض.
+
+## ملاحظات للفرونت إند (تعلمتها من الكود القديم)
+- استعلام المشاريع الحي: `publicQuery('projects', { select:'id,name,version,version_code,size_bytes,apk_url,accent,icon_url,description,changelog,updated_at', is_published:'eq.true', order:'updated_at.desc' })`، والتقييمات: `publicQuery('project_rating', { select:'project_id,average,total' })` (view). كلاهما من src/lib/supabase.js (publicQuery, getSupabaseClient, safeImageUrl).
+- لا يوجد عمود category في القاعدة الحية. اجلب category من src/data/projects.json بمطابقة id=slug، والافتراضي tools.
+- شكل projects.json (احتياطي دون اتصال) مختلف عن القاعدة: {slug,name,category,accent,icon:'/icons/x.png',shortDescription,longDescription,releases:[{version,sizeMb,date,apkUrl,notes,minAndroid}]}. حوّله: id=slug، version=releases[0].version، size_bytes=sizeMb*1048576، apk_url=apkUrl، icon_url=BASE+'icons/..'، description=longDescription، updated_at=date، changelog=notes.
+- التقييم والتعليق (Supabase client): `ratings` (select stars / insert {project_id,stars} / update stars) و`comments` insert {project_id, body}، وقراءة التعليقات: `comments.select('id,body,created_at,profiles(display_name,avatar_url)').eq('status','approved')`. تسجيل الدخول: `supabase.auth.signInWithOAuth({provider:'google'|'github', options:{redirectTo:location.href}})`. أخطاء التعليق: الرسالة تحتوي `comment_rate_limited` أو `comment_daily_limit` (نصوصها في copy.reviews.rateLimited/dailyLimit).
+- لا تعرض عدّاد التنزيلات (لم يتأكد أحد أن project_stats مقروء علنًا). اعرض: الإصدار، الحجم، آخر تحديث.
+- المسارات في hash: #/ #/categories(/games|apps|tools) #/search #/app/ID(?tab=about|info|reviews) #/downloads #/favorites #/notifications #/settings #/appearance #/about. شاشة "الختام" في المواصفة: لا طريق للوصول إليها، فاتركها.
+- بنية الملفات المقترحة: src/scripts/store.js (راوتر + هيكل + الشريط) و src/scripts/store/{util,data,home,detail,personal}.js.
+
+## الباك إند (كلود الباك إند يحدّث هذا القسم)
+- الحالة: لم يبدأ.
