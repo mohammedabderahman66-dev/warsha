@@ -65,4 +65,13 @@ Astro 7 ثابت، base=/warsha، نشر GitHub Pages (main و redesign). الب
 - بنية الملفات المقترحة: src/scripts/store.js (راوتر + هيكل + الشريط) و src/scripts/store/{util,data,home,detail,personal}.js.
 
 ## الباك إند (كلود الباك إند يحدّث هذا القسم)
-- الحالة: لم يبدأ.
+تاريخ الفحص: 2026-12-18. المشروع Supabase: tswumyjonfezqbajozke.
+**سليم (لا تغيّره):** RLS مفعّل على كل الجداول، وسياسات projects/project_stats/ratings/comments/profiles/storage صحيحة. المستخدم يكتب أعمدة محددة فقط (column grants). الحد من التعليقات (دقيقة لكل تطبيق، 20 يوميًا) يعمل. bucket اسمه warsha-assets عام وكتابته للأدمن فقط. تحذير pg_net في public يخص امتدادًا تديره Supabase، تجاهله.
+**أُصلح وطُبّق على القاعدة الحية:** مراجعة التعليقات في لوحة الإدارة كانت معطلة (لا قراءة للمعلّق ولا UPDATE للأدمن). أُضيفت سياسات comments_read_admin و comments_update_admin و comments_delete_admin وصلاحية update(status). الملف: supabase/migrations/20261218000200_comment_moderation.sql (طُبّق بالاسم comment_moderation).
+**وثّق فقط، ولا يُطبَّق على الحية:** supabase/migrations/20261218000100_reconcile_live_schema.sql يعيد بناء profiles/ratings/comments/project_rating من القاعدة الحية (idempotent) لتتطابق migrations المستودع مع الواقع.
+**ينتظر قرار المستخدم:**
+1. admin_users فارغ. بعد أول تسجيل دخول للمستخدم: `insert into public.admin_users (user_id) values ('<UUID من auth.users>');` (المستخدم يعطي UUID).
+2. عدّادات المشاهدة والتنزيل لا تعمل: الدالة increment_project_metric مقصورة على service_role عمدًا (migration 20261214221501) وتحتاج Cloudflare Worker (src/worker.js) المنشور، لكن public/api-config.js فيه WARSHA_API_BASE فارغ. الخياران: نشر الـWorker (يحتاج حساب Cloudflare ومتغيرات SUPABASE_URL و SUPABASE_ANON_KEY و SUPABASE_SERVICE_ROLE_KEY و ALLOWED_ORIGINS) أو الاستغناء عن العدّادات. لا يعرض الفرونت إند أي عدّاد حتى يُحسم.
+3. صفحة /admin داخل الموقع العام (README يقول إن الإدارة مستودع خاص warsha-admin). قرار المستخدم: إبقاؤها أو نقلها.
+4. promo_sources/promo_codes/promo_config في القاعدة: غير معروفة العلاقة بورشة، لم تُلمس.
+**لم يُختبر:** تدفق تسجيل الدخول الحقيقي (Google/GitHub) ولا نشر الـWorker (لا وصول من البيئة).
