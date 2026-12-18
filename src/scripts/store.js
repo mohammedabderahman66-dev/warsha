@@ -8,7 +8,7 @@ const nav = document.getElementById('nav');
 const overlay = document.getElementById('overlay');
 const toastEl = document.getElementById('toast');
 const splash = document.getElementById('splash');
-const OWNER_LINKS = { github: 'https://github.com/mohammedabderahman66-dev', support: 'https://github.com/mohammedabderahman66-dev/warsha/issues' };
+const OWNER_LINKS = { github: 'https://github.com/mohammedabderahman66-dev', support: 'mailto:mohammedabderahman66@gmail.com' };
 
 let apps = peekApps();
 const byId = (id) => apps.find((a) => a.id === id);
@@ -182,7 +182,7 @@ const screens = {
         ${item('moon', copy.settings.appearance, '#/appearance', label)}
         ${item('bell', copy.notifications.title, '#/notifications')}
         ${item('info', copy.settings.about, '#/about')}
-        <a class="list-item" href="${OWNER_LINKS.support}" target="_blank" rel="noopener">${icon('headset')}<span class="grow">${copy.settings.help}</span>${icon('back', 'chev')}</a>
+        <a class="list-item" href="${OWNER_LINKS.support}">${icon('headset')}<span class="grow">${copy.settings.help}</span>${icon('back', 'chev')}</a>
         ${hasStoredSession() ? `<button class="list-item" type="button" data-signout>${icon('user')}<span class="grow">${copy.settings.signOut}</span></button>` : ''}
         <button class="list-item" type="button" data-clear>${icon('close')}<span class="grow" style="color:var(--danger)">${copy.settings.clear}</span></button>
       </div>`;
@@ -200,7 +200,7 @@ const screens = {
       <h2>${copy.brand}</h2><small class="muted" dir="ltr">${copy.brandEn}</small>
       <p class="prose">${copy.about.text}</p><span class="chip">${copy.about.version}</span>
       <div class="chips" style="margin-top:8px"><a class="btn" href="${OWNER_LINKS.github}" target="_blank" rel="noopener">${icon('github')}${copy.about.links.github}</a>
-      <a class="btn" href="${OWNER_LINKS.support}" target="_blank" rel="noopener">${icon('headset')}${copy.about.support}</a></div></section>`;
+      <a class="btn" href="${OWNER_LINKS.support}">${icon('headset')}${copy.about.support}</a></div></section>`;
   },
 };
 
