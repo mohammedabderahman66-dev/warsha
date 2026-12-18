@@ -1,6 +1,7 @@
 import { copy } from '../data/copy.js';
 import { getSupabaseClient, publicQuery, safeImageUrl } from '../lib/supabase.js';
 import { icon } from './store/icons.js';
+import { loginScreen, initLogin, gateSkipped, skipGate } from './store/gate.js';
 import { BASE, GROUPS, peekApps, loadApps, favs, dls, recent, clearLocal } from './store/data.js';
 
 const view = document.getElementById('view');
@@ -172,6 +173,7 @@ const screens = {
       <a class="card notif" href="#/app/${esc(a.id)}"><span class="dot">${icon('bell')}</span><span class="grow" style="flex:1;display:grid"><b>${esc(copy.notifications.update(a.name))}</b><small>${ago(a.updated)}</small></span>${icon('back', 'chev')}</a>`).join('') : empty(copy.notifications.empty, 'bell')}</div>`;
   },
 
+  login(_arg, qs) { return loginScreen(qs.get('mode') === 'signup' ? 'signup' : 'login'); },
   account() {
     return `${topbar(copy.account.title)}<div id="acct"></div>`;
   },
@@ -208,7 +210,7 @@ const screens = {
   },
 };
 
-const activeTab = { home: 'home', app: 'home', account: 'home', favorites: 'settings', notifications: 'settings', categories: 'categories', search: 'search', downloads: 'downloads', settings: 'settings', appearance: 'settings', about: 'settings' };
+const activeTab = { login: 'home', home: 'home', app: 'home', account: 'home', favorites: 'settings', notifications: 'settings', categories: 'categories', search: 'search', downloads: 'downloads', settings: 'settings', appearance: 'settings', about: 'settings' };
 const navItems = [['home', '#/', 'home'], ['categories', '#/categories', 'grid'], ['search', '#/search', 'search'], ['downloads', '#/downloads', 'download'], ['settings', '#/settings', 'gear']];
 nav.innerHTML = navItems.map(([k, href, ic]) => `<a href="${href}" data-nav="${k}">${icon(ic)}<span>${copy.nav[k]}</span></a>`).join('');
 
@@ -217,11 +219,16 @@ function route() {
   const [path, qs = ''] = (location.hash.replace(/^#/, '') || '/').split('?');
   const [name = 'home', arg] = path.split('/').filter(Boolean);
   const key = screens[name] ? name : 'home';
-  view.innerHTML = `<div class="screen enter">${screens[key](arg, new URLSearchParams(qs))}</div>`;
+  const signedIn = hasStoredSession();
+  if (key !== 'login' && !signedIn && !gateSkipped()) return go('#/login', true);
+  if (key === 'login' && signedIn) return go('#/', true);
+  nav.hidden = key === 'login';
+  view.innerHTML = `<div class="screen enter${key === 'login' ? ' no-nav' : ''}">${screens[key](arg, new URLSearchParams(qs))}</div>`;
   nav.querySelectorAll('a').forEach((a) => (a.dataset.nav === activeTab[key] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   document.title = key === 'app' && byId(arg) ? `${byId(arg).name} | ${copy.brand}` : `${copy.brand} | ${copy.tagline}`;
   if (key === 'app') { track(arg); initReviews(byId(arg)); }
   if (key === 'account') initAccount();
+  if (key === 'login') initLogin(qs.includes('mode=signup') ? 'signup' : 'login');
 }
 
 function go(hash, replace = false) {
@@ -266,9 +273,7 @@ async function initReviews(a) {
     let session = null;
     try { session = await currentSession(); } catch { /* treat as signed out */ }
     if (!session) {
-      holder.innerHTML = `<p class="prose">${copy.reviews.signIn}</p><div class="stack" style="margin-top:10px">
-        <button class="btn" type="button" data-oauth="google">${copy.reviews.google}</button>
-        <button class="btn" type="button" data-oauth="github">${copy.reviews.github}</button></div><p class="status" id="rv-msg" role="status"></p>`;
+      holder.innerHTML = `<p class="prose">${copy.reviews.signIn}</p><a class="btn btn-primary" style="margin-top:10px" href="#/login">${copy.login.signIn}</a>`;
       return;
     }
     const client = await getSupabaseClient();
@@ -313,9 +318,7 @@ async function initAccount() {
   let session = null;
   try { session = await currentSession(); } catch { /* signed out */ }
   if (!session) {
-    box.innerHTML = `<p class="prose">${copy.account.text}</p><div class="stack" style="margin-top:12px">
-      <button class="btn btn-block" type="button" data-oauth="google">${copy.reviews.google}</button>
-      <button class="btn btn-block" type="button" data-oauth="github">${copy.reviews.github}</button></div><p class="status err" id="rv-msg" role="status"></p>`;
+    box.innerHTML = `<p class="prose">${copy.account.text}</p><a class="btn btn-primary btn-block" style="margin-top:12px" href="#/login">${copy.login.signIn}</a>`;
     return;
   }
   const u = session.user;
@@ -333,7 +336,7 @@ async function oauth(provider, btn) {
     if (error) throw error;
   } catch {
     btn.disabled = false;
-    const msg = document.getElementById('rv-msg');
+    const msg = document.getElementById('rv-msg') || document.getElementById('gate-msg');
     if (msg) { msg.className = 'status err'; msg.textContent = copy.reviews.signInError; }
   }
 }
@@ -347,7 +350,7 @@ const closeSheet = () => { overlay.innerHTML = ''; };
 
 /* ---------- events ---------- */
 document.addEventListener('click', async (e) => {
-  const t = e.target.closest('[data-back],[data-cat],[data-tab],[data-fav],[data-fav-remove],[data-dl-remove],[data-install],[data-share],[data-oauth],[data-clear-recent],[data-clear],[data-theme],[data-signout],[data-close],[data-wrap]');
+  const t = e.target.closest('[data-back],[data-cat],[data-tab],[data-fav],[data-fav-remove],[data-dl-remove],[data-install],[data-share],[data-oauth],[data-gate-skip],[data-clear-recent],[data-clear],button[data-theme],[data-signout],[data-close],[data-wrap]');
   if (!t) { if (e.target.closest('a[href^="#/"]')) closeSheet(); return; }
   const d = t.dataset;
   if (t.hasAttribute('data-wrap')) { if (e.target === t) closeSheet(); return; }
@@ -364,6 +367,7 @@ document.addEventListener('click', async (e) => {
     try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(location.href); toast(copy.app.copied); } } catch { /* cancelled */ }
     return;
   }
+  if ('gateSkip' in d) { skipGate(); return go('#/', true); }
   if ('oauth' in d) return oauth(d.oauth, t);
   if ('clearRecent' in d) { recent.clear(); return route(); }
   if ('signout' in d) { try { await (await getSupabaseClient()).auth.signOut(); } catch { /* ignore */ } return route(); }
@@ -400,7 +404,6 @@ async function boot() {
     history.replaceState(null, '', location.pathname + back);
   }
   route();
-  nav.hidden = false;
   const seen = sessionStorage.getItem('warsha:splash');
   sessionStorage.setItem('warsha:splash', '1');
   setTimeout(() => { splash.classList.add('is-done'); setTimeout(() => splash.remove(), 450); }, seen ? 0 : 900);

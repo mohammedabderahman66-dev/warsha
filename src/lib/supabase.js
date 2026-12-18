@@ -18,6 +18,17 @@ export async function publicQuery(resource, parameters = {}) {
   return response.json();
 }
 
+let providersPromise;
+
+// مزودو الدخول المفعّلون في Supabase. تُعرض أزرارهم فقط عند تفعيلهم، فلا يظهر زر لا يعمل.
+export function enabledProviders() {
+  providersPromise ??= fetch(new URL('/auth/v1/settings', configuration.url), { headers: { apikey: configuration.key } })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((settings) => ['google', 'github'].filter((name) => settings?.external?.[name]))
+    .catch(() => []);
+  return providersPromise;
+}
+
 export function getSupabaseClient() {
   if (!configuration.key) return Promise.reject(new Error('Supabase public key is not configured.'));
   clientPromise ??= import('@supabase/supabase-js').then(({ createClient }) => createClient(
