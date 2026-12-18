@@ -12,7 +12,6 @@ export const copy = {
     noAccount: 'ليس لديك حساب؟', create: 'إنشاء حساب جديد', haveAccount: 'لديك حساب؟', signIn: 'تسجيل الدخول', top: 'إنشاء حساب',
     provider: { google: 'Google', github: 'GitHub' },
     note: 'سيصلك رابط الدخول على بريدك، ولا حاجة إلى كلمة مرور.',
-    skip: 'تصفح بدون حساب',
     sentTitle: 'تحقق من بريدك',
     sentText: (email) => `أرسلنا رابط الدخول إلى ${email}. افتح الرابط من هذا المتصفح نفسه.`,
     resend: 'إعادة الإرسال', change: 'تغيير البريد', resent: 'أُعيد إرسال الرابط.',

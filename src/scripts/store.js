@@ -1,7 +1,7 @@
 import { copy } from '../data/copy.js';
 import { getSupabaseClient, publicQuery, safeImageUrl } from '../lib/supabase.js';
 import { icon } from './store/icons.js';
-import { loginScreen, initLogin, gateSkipped, skipGate } from './store/gate.js';
+import { loginScreen, initLogin } from './store/gate.js';
 import { BASE, GROUPS, peekApps, loadApps, favs, dls, recent, clearLocal } from './store/data.js';
 
 const view = document.getElementById('view');
@@ -220,7 +220,7 @@ function route() {
   const [name = 'home', arg] = path.split('/').filter(Boolean);
   const key = screens[name] ? name : 'home';
   const signedIn = hasStoredSession();
-  if (key !== 'login' && !signedIn && !gateSkipped()) return go('#/login', true);
+  if (key !== 'login' && !signedIn) return go('#/login', true);
   if (key === 'login' && signedIn) return go('#/', true);
   nav.hidden = key === 'login';
   view.innerHTML = `<div class="screen enter${key === 'login' ? ' no-nav' : ''}">${screens[key](arg, new URLSearchParams(qs))}</div>`;
@@ -350,7 +350,7 @@ const closeSheet = () => { overlay.innerHTML = ''; };
 
 /* ---------- events ---------- */
 document.addEventListener('click', async (e) => {
-  const t = e.target.closest('[data-back],[data-cat],[data-tab],[data-fav],[data-fav-remove],[data-dl-remove],[data-install],[data-share],[data-oauth],[data-gate-skip],[data-clear-recent],[data-clear],button[data-theme],[data-signout],[data-close],[data-wrap]');
+  const t = e.target.closest('[data-back],[data-cat],[data-tab],[data-fav],[data-fav-remove],[data-dl-remove],[data-install],[data-share],[data-oauth],[data-clear-recent],[data-clear],button[data-theme],[data-signout],[data-close],[data-wrap]');
   if (!t) { if (e.target.closest('a[href^="#/"]')) closeSheet(); return; }
   const d = t.dataset;
   if (t.hasAttribute('data-wrap')) { if (e.target === t) closeSheet(); return; }
@@ -367,7 +367,6 @@ document.addEventListener('click', async (e) => {
     try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(location.href); toast(copy.app.copied); } } catch { /* cancelled */ }
     return;
   }
-  if ('gateSkip' in d) { skipGate(); return go('#/', true); }
   if ('oauth' in d) return oauth(d.oauth, t);
   if ('clearRecent' in d) { recent.clear(); return route(); }
   if ('signout' in d) { try { await (await getSupabaseClient()).auth.signOut(); } catch { /* ignore */ } return route(); }

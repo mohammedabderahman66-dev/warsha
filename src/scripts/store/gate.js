@@ -12,8 +12,6 @@ const PROVIDER_ICONS = {
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-export const gateSkipped = () => { try { return sessionStorage.getItem('warsha:skip-login') === '1'; } catch { return false; } };
-export const skipGate = () => { try { sessionStorage.setItem('warsha:skip-login', '1'); } catch { /* ignore */ } };
 
 export function loginScreen(mode) {
   const signup = mode === 'signup';
@@ -51,7 +49,6 @@ export function loginScreen(mode) {
       <footer class="gate-foot">${signup ? L.haveAccount : L.noAccount} <a href="${other}">${signup ? L.signIn : L.create}</a></footer>
     </section>
     <p class="gate-note">${L.note}</p>
-    <button class="btn-text gate-skip" type="button" data-gate-skip>${L.skip}</button>
   </div>`;
 }
 
