@@ -216,3 +216,9 @@ label.lbl { display: block; font-weight: 600; margin-bottom: 6px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+.list-item svg, .cat-row > svg, .notif > svg, .empty svg, .about-box .btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.list-item > svg:first-child { color: var(--accent); }
+.empty svg { width: 36px; height: 36px; color: var(--muted); }
+.chev { display: inline-grid; } .chev svg { transform: scaleX(-1); }
+.cat-row .ico svg { width: 24px; height: 24px; }

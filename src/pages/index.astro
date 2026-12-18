@@ -19,7 +19,7 @@ const mark = 'M5 7l3.5 11L12 11l3.5 7L19 7';
     <link rel="icon" href={asset('warsha-mark.svg')} type="image/svg+xml" />
     <link rel="preload" href={asset('fonts/noto-sans-arabic-arabic.woff2')} as="font" type="font/woff2" crossorigin />
     <script is:inline>
-      try { var t = localStorage.getItem('warsha:theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (_) {}
+      try { var t = localStorage.getItem('warsha:theme'); if (t === 'light') document.documentElement.dataset.theme = 'light'; else if (t !== 'auto') document.documentElement.dataset.theme = 'dark'; } catch (_) {}
     </script>
   </head>
   <body>
