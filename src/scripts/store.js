@@ -58,30 +58,30 @@ const empty = (text, ic = 'info') => `<div class="empty">${icon(ic)}<p>${esc(tex
 const screens = {
   home() {
     const cats = GROUPS.filter(count);
-    const latest = apps.slice(0, 5);
+    const latest = apps.slice(0, 6);
     return `
       <header class="topbar home-bar">
-        <a class="iconbtn" href="#/search" aria-label="${copy.nav.search}">${icon('search')}</a>
+        <a class="iconbtn" href="#/account" aria-label="${copy.account.title}">${icon('user')}</a>
         <a class="logo" href="#/"><span class="logo-mark">${icon('home').replace(/<path[^>]*\/>/, '<path d="M5 7l3.5 11L12 11l3.5 7L19 7"/>')}</span>${copy.brand} <small>${copy.brandEn}</small></a>
-        <button class="iconbtn" type="button" data-menu aria-label="${copy.menu.open}">${icon('menu')}</button>
+        <a class="iconbtn" href="#/notifications" aria-label="${copy.notifications.title}">${icon('bell')}</a>
       </header>
       <section class="banner">
         <span class="glow-lines" aria-hidden="true"></span>
         <h2>${copy.home.bannerTitle}</h2>
         <p>${copy.home.bannerText}</p>
-        <a class="btn btn-primary" href="#/categories">${copy.home.bannerAction}${icon('arrow')}</a>
       </section>
-      ${cats.length ? `
-      <div class="section-head"><h2>${copy.home.sections}</h2><a href="#/categories">${copy.home.all}</a></div>
+      ${cats.length > 1 ? `
+      <div class="section-head"><h2>${copy.home.sections}</h2></div>
       <div class="cat-grid">${cats.map((g) => `
         <a class="card cat-tile" href="#/categories/${g}"><span class="ico">${icon(groupIcon[g])}</span>${copy.categories.list[g]}<small>${copy.categories.count(count(g))}</small></a>`).join('')}
       </div>` : ''}
-      <div class="section-head"><h2>${copy.home.latest}</h2><a href="#/search">${copy.home.all}</a></div>
+      <div class="section-head"><h2>${copy.home.latest}</h2></div>
       <div class="stack">${latest.length ? latest.map((a) => appRow(a)).join('') : empty(copy.home.empty)}</div>`;
   },
 
   categories(group) {
-    const g = GROUPS.includes(group) ? group : 'all';
+    const live = GROUPS.filter(count);
+    const g = GROUPS.includes(group) ? group : live.length === 1 ? live[0] : 'all';
     const chips = ['all', ...GROUPS.filter(count)].map((x) => `<button class="chip" type="button" data-cat="${x}" aria-pressed="${x === g}">${x === 'all' ? copy.categories.all : copy.categories.list[x]}</button>`).join('');
     let body;
     if (g === 'all') {
@@ -91,7 +91,7 @@ const screens = {
       const list = apps.filter((a) => a.category === g);
       body = list.length ? list.map((a) => appRow(a)).join('') : empty(copy.categories.empty);
     }
-    return `${topbar(copy.categories.title, { back: false })}<div class="chips" role="group">${chips}</div><div class="stack">${body}</div>`;
+    return `${topbar(copy.categories.title, { back: false })}${live.length > 1 ? `<div class="chips" role="group">${chips}</div>` : ''}<div class="stack">${body}</div>`;
   },
 
   search(_, q) {
@@ -105,8 +105,7 @@ const screens = {
     } else {
       body = `${rec.length ? `<div class="section-head"><h2>${copy.search.recent}</h2><button class="btn-text btn" type="button" data-clear-recent>${copy.search.clear}</button></div>
         <div class="tag-list">${rec.map((r) => `<a class="tag" href="#/search?q=${encodeURIComponent(r)}">${esc(r)}</a>`).join('')}</div>` : `<p class="status">${copy.search.hint}</p>`}
-        <div class="section-head"><h2>${copy.search.suggestions}</h2></div>
-        <div class="stack">${apps.slice(0, 4).map((a) => appRow(a)).join('')}</div>`;
+`;
     }
     return `${topbar(copy.search.title, { back: false })}
       <form class="searchbox" data-search role="search">${icon('search')}<input type="search" name="q" value="${esc(term)}" placeholder="${copy.search.placeholder}" aria-label="${copy.search.placeholder}" autocomplete="off" enterkeyhint="search"></form>
@@ -173,17 +172,22 @@ const screens = {
       <a class="card notif" href="#/app/${esc(a.id)}"><span class="dot">${icon('bell')}</span><span class="grow" style="flex:1;display:grid"><b>${esc(copy.notifications.update(a.name))}</b><small>${ago(a.updated)}</small></span>${icon('back', 'chev')}</a>`).join('') : empty(copy.notifications.empty, 'bell')}</div>`;
   },
 
+  account() {
+    return `${topbar(copy.account.title)}<div id="acct"></div>`;
+  },
+
   settings() {
     const theme = localStorage.getItem('warsha:theme');
     const label = theme === 'light' ? copy.appearance.light : theme === 'auto' ? copy.appearance.auto.split(' ')[0] : copy.appearance.dark;
     const item = (ic, text, href, val = '') => `<a class="list-item" href="${href}">${icon(ic)}<span class="grow">${text}</span><small>${val}</small>${icon('back', 'chev')}</a>`;
     return `${topbar(copy.settings.title, { back: false })}
       <div class="card list">
+        ${item('user', copy.account.title, '#/account')}
         ${item('moon', copy.settings.appearance, '#/appearance', label)}
-        ${item('bell', copy.notifications.title, '#/notifications')}
+        ${item('heart', copy.settings.favorites, '#/favorites')}
+        ${item('bell', copy.settings.notifications, '#/notifications')}
         ${item('info', copy.settings.about, '#/about')}
         <a class="list-item" href="${OWNER_LINKS.support}">${icon('headset')}<span class="grow">${copy.settings.help}</span>${icon('back', 'chev')}</a>
-        ${hasStoredSession() ? `<button class="list-item" type="button" data-signout>${icon('user')}<span class="grow">${copy.settings.signOut}</span></button>` : ''}
         <button class="list-item" type="button" data-clear>${icon('close')}<span class="grow" style="color:var(--danger)">${copy.settings.clear}</span></button>
       </div>`;
   },
@@ -204,7 +208,7 @@ const screens = {
   },
 };
 
-const activeTab = { home: 'home', app: 'home', favorites: 'home', notifications: 'home', categories: 'categories', search: 'search', downloads: 'downloads', settings: 'settings', appearance: 'settings', about: 'settings' };
+const activeTab = { home: 'home', app: 'home', account: 'home', favorites: 'settings', notifications: 'settings', categories: 'categories', search: 'search', downloads: 'downloads', settings: 'settings', appearance: 'settings', about: 'settings' };
 const navItems = [['home', '#/', 'home'], ['categories', '#/categories', 'grid'], ['search', '#/search', 'search'], ['downloads', '#/downloads', 'download'], ['settings', '#/settings', 'gear']];
 nav.innerHTML = navItems.map(([k, href, ic]) => `<a href="${href}" data-nav="${k}">${icon(ic)}<span>${copy.nav[k]}</span></a>`).join('');
 
@@ -217,6 +221,7 @@ function route() {
   nav.querySelectorAll('a').forEach((a) => (a.dataset.nav === activeTab[key] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   document.title = key === 'app' && byId(arg) ? `${byId(arg).name} | ${copy.brand}` : `${copy.brand} | ${copy.tagline}`;
   if (key === 'app') { track(arg); initReviews(byId(arg)); }
+  if (key === 'account') initAccount();
 }
 
 function go(hash, replace = false) {
@@ -303,6 +308,22 @@ async function initReviews(a) {
   refreshSummary(); loadComments(); drawAuth();
 }
 
+async function initAccount() {
+  const box = document.getElementById('acct');
+  let session = null;
+  try { session = await currentSession(); } catch { /* signed out */ }
+  if (!session) {
+    box.innerHTML = `<p class="prose">${copy.account.text}</p><div class="stack" style="margin-top:12px">
+      <button class="btn btn-block" type="button" data-oauth="google">${copy.reviews.google}</button>
+      <button class="btn btn-block" type="button" data-oauth="github">${copy.reviews.github}</button></div><p class="status err" id="rv-msg" role="status"></p>`;
+    return;
+  }
+  const u = session.user;
+  const name = u.user_metadata?.full_name || u.user_metadata?.user_name || u.email || copy.reviews.user;
+  box.innerHTML = `<div class="card list"><div class="list-item"><span class="grow"><b>${esc(name)}</b><br><small>${esc(u.email || '')}</small></span></div>
+    <button class="list-item" type="button" data-signout>${icon('close')}<span class="grow">${copy.settings.signOut}</span></button></div>`;
+}
+
 async function oauth(provider, btn) {
   btn.disabled = true;
   try {
@@ -326,19 +347,12 @@ const closeSheet = () => { overlay.innerHTML = ''; };
 
 /* ---------- events ---------- */
 document.addEventListener('click', async (e) => {
-  const t = e.target.closest('[data-back],[data-menu],[data-cat],[data-tab],[data-fav],[data-fav-remove],[data-dl-remove],[data-install],[data-share],[data-oauth],[data-clear-recent],[data-clear],[data-theme],[data-signout],[data-close],[data-wrap]');
+  const t = e.target.closest('[data-back],[data-cat],[data-tab],[data-fav],[data-fav-remove],[data-dl-remove],[data-install],[data-share],[data-oauth],[data-clear-recent],[data-clear],[data-theme],[data-signout],[data-close],[data-wrap]');
   if (!t) { if (e.target.closest('a[href^="#/"]')) closeSheet(); return; }
   const d = t.dataset;
   if (t.hasAttribute('data-wrap')) { if (e.target === t) closeSheet(); return; }
   if ('close' in d) return closeSheet();
   if ('back' in d) return history.length > 1 ? history.back() : go('#/');
-  if ('menu' in d) {
-    return openSheet(`<h2>${copy.menu.open}</h2><div class="card list">
-      <a class="list-item" href="#/favorites">${icon('heart')}<span class="grow">${copy.menu.favorites}</span></a>
-      <a class="list-item" href="#/notifications">${icon('bell')}<span class="grow">${copy.menu.notifications}</span></a>
-      <a class="list-item" href="#/about">${icon('info')}<span class="grow">${copy.menu.about}</span></a></div>
-      <button class="btn" type="button" data-close>${copy.menu.close}</button>`);
-  }
   if ('cat' in d) return go(d.cat === 'all' ? '#/categories' : `#/categories/${d.cat}`, true);
   if ('tab' in d) return go(`#/app/${location.hash.split('/')[2].split('?')[0]}?tab=${d.tab}`, true);
   if ('fav' in d) { const a = byId(d.fav); const on = favs.toggle(a); t.classList.toggle('is-on', on); t.setAttribute('aria-pressed', String(on)); return; }
