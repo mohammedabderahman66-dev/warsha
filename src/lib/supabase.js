@@ -18,13 +18,16 @@ export async function publicQuery(resource, parameters = {}) {
   return response.json();
 }
 
+// ترتيب الأزرار في شاشة الدخول. يظهر منها ما فُعّل في Supabase فقط.
+export const SUPPORTED_PROVIDERS = ['google', 'github', 'azure', 'twitter', 'discord', 'facebook', 'apple', 'gitlab', 'linkedin_oidc'];
+
 let providersPromise;
 
 // مزودو الدخول المفعّلون في Supabase. تُعرض أزرارهم فقط عند تفعيلهم، فلا يظهر زر لا يعمل.
 export function enabledProviders() {
   providersPromise ??= fetch(new URL('/auth/v1/settings', configuration.url), { headers: { apikey: configuration.key } })
     .then((response) => (response.ok ? response.json() : null))
-    .then((settings) => ['google', 'github'].filter((name) => settings?.external?.[name]))
+    .then((settings) => SUPPORTED_PROVIDERS.filter((name) => settings?.external?.[name]))
     .catch(() => []);
   return providersPromise;
 }

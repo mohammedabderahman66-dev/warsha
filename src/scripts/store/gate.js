@@ -10,23 +10,28 @@ const PROVIDER_ICONS = {
   github: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.92.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>',
 };
 
+PROVIDER_ICONS.azure = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#F25022" d="M2 2h9.5v9.5H2z"/><path fill="#7FBA00" d="M12.5 2H22v9.5h-9.5z"/><path fill="#00A4EF" d="M2 12.5h9.5V22H2z"/><path fill="#FFB900" d="M12.5 12.5H22V22h-9.5z"/></svg>';
+PROVIDER_ICONS.twitter = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z"/></svg>';
+const BADGES = { discord: ['#5865F2', 'D'], facebook: ['#1877F2', 'f'], apple: ['#8a8a8a', 'A'], gitlab: ['#FC6D26', 'G'], linkedin_oidc: ['#0A66C2', 'in'] };
+const providerIcon = (name) => PROVIDER_ICONS[name] || (BADGES[name] ? `<span class="prov-badge" style="background:${BADGES[name][0]}" aria-hidden="true">${BADGES[name][1]}</span>` : '');
+
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 
-export function loginScreen(mode) {
-  const signup = mode === 'signup';
+export function loginScreen(mode, opts = {}) {
+  const admin = Boolean(opts.admin);
+  const signup = !admin && mode === 'signup';
   const other = signup ? '#/login' : '#/login?mode=signup';
   return `
   <div class="gate">
     <header class="gate-top">
-      <a class="logo" href="#/"><span class="logo-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MARK}"/></svg></span>${copy.brand} <small>${copy.brandEn}</small></a>
-      <a class="btn gate-alt" href="${other}">${signup ? L.signIn : L.top}</a>
+      <a class="logo" href="${admin ? opts.home : '#/'}"><span class="logo-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MARK}"/></svg></span>${copy.brand} <small>${admin ? 'Admin' : copy.brandEn}</small></a>
     </header>
     <section class="gate-card">
       <div class="gate-body">
         <form id="gate-form" novalidate>
-          <h1>${signup ? L.signupTitle : L.title}</h1>
-          <p class="gate-sub">${signup ? L.signupSubtitle : L.subtitle}</p>
+          <h1>${admin ? L.adminTitle : signup ? L.signupTitle : L.title}</h1>
+          <p class="gate-sub">${admin ? L.adminSubtitle : signup ? L.signupSubtitle : L.subtitle}</p>
           <div class="gate-providers" id="gate-providers"></div>
           <div class="gate-or" id="gate-or" hidden><span>${L.or}</span></div>
           <div class="gate-field">
@@ -46,9 +51,9 @@ export function loginScreen(mode) {
           </div>
         </div>
       </div>
-      <footer class="gate-foot">${signup ? L.haveAccount : L.noAccount} <a href="${other}">${signup ? L.signIn : L.create}</a></footer>
+      ${admin ? '' : `<footer class="gate-foot">${signup ? L.haveAccount : L.noAccount} <a href="${other}">${signup ? L.signIn : L.create}</a></footer>`}
     </section>
-    <p class="gate-note">${L.note}</p>
+    <p class="gate-note">${admin ? L.adminNote : L.note}</p>
   </div>`;
 }
 
@@ -111,7 +116,7 @@ export async function initLogin(mode) {
   const providers = await enabledProviders();
   const box = document.getElementById('gate-providers');
   if (providers.length && box) {
-    box.innerHTML = providers.map((p) => `<button class="prov" type="button" data-oauth="${p}">${PROVIDER_ICONS[p]}<span>${esc(L.provider[p])}</span></button>`).join('');
+    box.innerHTML = providers.map((p) => `<button class="prov" type="button" data-oauth="${p}">${providerIcon(p)}<span>${esc(L.provider[p])}</span></button>`).join('');
     document.getElementById('gate-or').hidden = false;
   }
 }

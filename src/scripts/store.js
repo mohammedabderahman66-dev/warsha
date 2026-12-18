@@ -332,7 +332,7 @@ async function oauth(provider, btn) {
   try {
     sessionStorage.setItem('warsha:return', location.hash || '#/');
     const c = await getSupabaseClient();
-    const { error } = await c.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname } });
+    const { error } = await c.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname, ...(provider === 'azure' ? { scopes: 'email' } : {}) } });
     if (error) throw error;
   } catch {
     btn.disabled = false;

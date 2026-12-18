@@ -26,7 +26,7 @@ function fromRow(row) {
     id: row.id, name: row.name, version: row.version, size: row.size_bytes, apkUrl: row.apk_url,
     accent: row.accent, icon: safeImageUrl(row.icon_url) || (l ? BASE + l.icon.replace(/^\//, '') : ''),
     desc: row.description || l?.longDescription || '', short: l?.shortDescription || firstSentence(row.description),
-    changelog: row.changelog || '', updated: row.updated_at, category: l?.category || 'tools', rating: null,
+    changelog: row.changelog || '', updated: row.updated_at, category: GROUPS.includes(row.category) ? row.category : (l?.category || 'tools'), rating: null,
   };
 }
 
@@ -42,7 +42,7 @@ export async function loadApps() {
   try {
     const [rows, ratings] = await Promise.all([
       publicQuery('projects', {
-        select: 'id,name,version,version_code,size_bytes,apk_url,accent,icon_url,description,changelog,updated_at',
+        select: 'id,name,version,version_code,size_bytes,apk_url,accent,icon_url,description,changelog,updated_at,category',
         is_published: 'eq.true', order: 'updated_at.desc',
       }),
       publicQuery('project_rating', { select: 'project_id,average,total' }).catch(() => []),
