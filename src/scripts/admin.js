@@ -76,25 +76,36 @@ function showLogin(note = '') {
   const stop = (text, err = true) => { msg.className = err ? 'status err' : 'status'; msg.textContent = text; btn.disabled = false; };
   const call = (payload) => fetch(functionUrl('admin-gate'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
 
-  const watch = async (req) => {
+  let timer = null;
+  const watch = (req) => {
+    clearInterval(timer);
     btn.disabled = true;
     msg.className = 'status'; msg.textContent = T.gate.waiting;
     const until = Date.now() + 10 * 60_000;
-    while (Date.now() < until) {
-      await new Promise((r) => setTimeout(r, 3000));
-      let result;
-      try { result = await (await call({ action: 'poll', id: req.id, poll: req.poll })).json(); } catch { continue; }
-      if (result.status === 'approved' && result.token_hash) {
-        sessionStorage.removeItem(REQ_KEY);
-        const { error } = await sb.auth.verifyOtp({ token_hash: result.token_hash, type: 'magiclink' });
-        if (error) return stop(T.gate.failed);
-        return init();
-      }
-      if (result.status === 'denied') { sessionStorage.removeItem(REQ_KEY); return stop(T.gate.denied); }
-      if (['expired', 'used', 'gone'].includes(result.status)) { sessionStorage.removeItem(REQ_KEY); return stop(T.gate.expired); }
-    }
-    sessionStorage.removeItem(REQ_KEY);
-    stop(T.gate.expired);
+    let busy = false;
+    const finish = (text) => { clearInterval(timer); removeEventListener('visibilitychange', tick); removeEventListener('focus', tick); removeEventListener('pageshow', tick); sessionStorage.removeItem(REQ_KEY); if (text) stop(text); };
+    const tick = async () => {
+      if (busy) return;
+      if (Date.now() > until) return finish(T.gate.expired);
+      busy = true;
+      try {
+        let result;
+        try { result = await (await call({ action: 'poll', id: req.id, poll: req.poll })).json(); } catch { return; }
+        if (result.status === 'approved' && result.token_hash) {
+          finish();
+          const { error } = await sb.auth.verifyOtp({ token_hash: result.token_hash, type: 'magiclink' });
+          if (error) return stop(T.gate.failed);
+          return init();
+        }
+        if (result.status === 'denied') return finish(T.gate.denied);
+        if (['expired', 'used', 'gone'].includes(result.status)) finish(T.gate.expired);
+      } finally { busy = false; }
+    };
+    timer = setInterval(tick, 2000);
+    addEventListener('visibilitychange', tick);
+    addEventListener('focus', tick);
+    addEventListener('pageshow', tick);
+    tick();
   };
 
   btn.addEventListener('click', async () => {
