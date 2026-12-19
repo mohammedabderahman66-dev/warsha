@@ -1,4 +1,4 @@
-const configuration = {
+export const configuration = {
   url: import.meta.env.PUBLIC_SUPABASE_URL || 'https://tswumyjonfezqbajozke.supabase.co',
   key: import.meta.env.PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_H4yQCXt7HRFDXTkS-9MSjQ_81l07YDe',
 };
@@ -51,3 +51,5 @@ export function safeImageUrl(value) {
     return '';
   }
 }
+
+export const functionUrl = (name) => new URL(`/functions/v1/${name}`, configuration.url).href;

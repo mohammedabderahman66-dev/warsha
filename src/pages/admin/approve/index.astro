@@ -1,0 +1,23 @@
+---
+import '../../../styles/store.css';
+import Meta from '../../../components/Meta.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="warsha-base" content={base} />
+    <Meta title="موافقة دخول الإدارة" description="موافقة على طلب دخول." path="admin/approve/" noindex />
+    <script is:inline>
+      try { var t = localStorage.getItem('warsha:theme'); if (t === 'light') document.documentElement.dataset.theme = 'light'; else if (t !== 'auto') document.documentElement.dataset.theme = 'dark'; } catch (_) {}
+    </script>
+  </head>
+  <body>
+    <div class="app"><main id="approve" tabindex="-1"></main></div>
+    <script>import '../../../scripts/admin-approve.js';</script>
+  </body>
+</html>

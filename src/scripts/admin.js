@@ -1,6 +1,5 @@
-import { getSupabaseClient, safeImageUrl } from '../lib/supabase.js';
+import { getSupabaseClient, safeImageUrl, functionUrl } from '../lib/supabase.js';
 import { icon } from './store/icons.js';
-import { loginScreen, initLogin } from './store/gate.js';
 
 const MARK = 'M5 7l3.5 11L12 11l3.5 7L19 7';
 const BASE = document.querySelector('meta[name="warsha-base"]')?.content || '/';
@@ -34,6 +33,9 @@ const T = {
   urlError: 'رابط APK والأيقونة يجب أن يبدأ بـ https.', imageError: 'اختر صورة صالحة لا يتجاوز حجمها 5 م.ب.',
   approve: 'اعتماد', hide: 'إخفاء', remove: 'حذف', confirmRemove: 'حذف هذا التعليق نهائيًا؟',
   actionError: 'تعذر تنفيذ الإجراء.', user: 'مستخدم',
+  gate: { title: 'دخول الإدارة', text: 'اطلب الدخول، وتصل رسالة موافقة إلى المشرف.', request: 'طلب الدخول',
+    waiting: 'أُرسل الطلب. بانتظار موافقة المشرف.', wait: 'انتظر دقيقة ثم حاول مرة أخرى.', sendFail: 'تعذر إرسال الطلب. حاول بعد قليل.',
+    denied: 'رُفض الطلب.', expired: 'انتهى الطلب. اطلب الدخول من جديد.', failed: 'تعذر فتح الجلسة. اطلب الدخول من جديد.' },
 };
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -60,14 +62,62 @@ const page = (html) => { root.innerHTML = `<div class="screen no-nav adm">${html
 const logo = `<a class="logo" href="${BASE}"><span class="logo-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MARK}"/></svg></span>ورشة <small>الإدارة</small></a>`;
 
 /* ---------- الدخول ---------- */
-function showLogin() {
-  root.innerHTML = `<div class="screen no-nav">${loginScreen('login', { admin: true, home: BASE })}</div>`;
-  initLogin('login', { admin: true });
+const REQ_KEY = 'warsha:adm-req';
+
+function showLogin(note = '') {
+  page(`<header class="topbar">${logo}</header>
+    <section class="card adm-denied">
+      <h1>${T.gate.title}</h1><p class="gate-sub">${T.gate.text}</p>
+      <p class="status" id="req-msg" role="status">${note}</p>
+      <button class="btn btn-primary btn-block" type="button" id="req-btn">${T.gate.request}</button>
+    </section>`);
+  const btn = document.getElementById('req-btn');
+  const msg = document.getElementById('req-msg');
+  const stop = (text, err = true) => { msg.className = err ? 'status err' : 'status'; msg.textContent = text; btn.disabled = false; };
+  const call = (payload) => fetch(functionUrl('admin-gate'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+
+  const watch = async (req) => {
+    btn.disabled = true;
+    msg.className = 'status'; msg.textContent = T.gate.waiting;
+    const until = Date.now() + 10 * 60_000;
+    while (Date.now() < until) {
+      await new Promise((r) => setTimeout(r, 3000));
+      let result;
+      try { result = await (await call({ action: 'poll', id: req.id, poll: req.poll })).json(); } catch { continue; }
+      if (result.status === 'approved' && result.token_hash) {
+        sessionStorage.removeItem(REQ_KEY);
+        const { error } = await sb.auth.verifyOtp({ token_hash: result.token_hash, type: 'magiclink' });
+        if (error) return stop(T.gate.failed);
+        return init();
+      }
+      if (result.status === 'denied') { sessionStorage.removeItem(REQ_KEY); return stop(T.gate.denied); }
+      if (['expired', 'used', 'gone'].includes(result.status)) { sessionStorage.removeItem(REQ_KEY); return stop(T.gate.expired); }
+    }
+    sessionStorage.removeItem(REQ_KEY);
+    stop(T.gate.expired);
+  };
+
+  btn.addEventListener('click', async () => {
+    btn.disabled = true; msg.className = 'status'; msg.textContent = '';
+    try {
+      const response = await call({ action: 'request' });
+      if (response.status === 429) return stop(T.gate.wait);
+      const req = await response.json();
+      if (!response.ok || !req.id) return stop(T.gate.sendFail);
+      sessionStorage.setItem(REQ_KEY, JSON.stringify(req));
+      watch(req);
+    } catch { stop(T.gate.sendFail); }
+  });
+
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(REQ_KEY) || 'null');
+    if (saved?.id && saved?.poll) watch(saved);
+  } catch { /* no saved request */ }
 }
 
-function showDenied(email) {
+function showDenied() {
   page(`<header class="topbar">${logo}</header>
-    <div class="card adm-denied"><h1>${T.denied}</h1><p class="gate-sub">${esc(email)}</p><p class="prose">${T.deniedHint}</p>
+    <div class="card adm-denied"><h1>${T.denied}</h1><p class="prose">${T.deniedHint}</p>
     <button class="btn btn-block" type="button" data-act="signout">${T.signOut}</button></div>`);
 }
 
@@ -268,7 +318,7 @@ async function init() {
     const { data, error } = current.session ? await sb.auth.getUser() : { data: { user: null }, error: null };
     if (error || !data.user) return showLogin();
     const status = await sb.rpc('admin_status');
-    if (status.error || status.data === 'none') return showDenied(data.user.email);
+    if (status.error || status.data === 'none') return showDenied();
     if (status.data !== 'ok') { await sb.auth.signOut(); return showLogin(); }
     await Promise.all([loadProjects(), loadPending()]);
     renderTools();
