@@ -34,8 +34,8 @@ const T = {
   urlError: 'رابط APK والأيقونة يجب أن يبدأ بـ https.', imageError: 'اختر صورة صالحة لا يتجاوز حجمها 5 م.ب.',
   approve: 'اعتماد', hide: 'إخفاء', remove: 'حذف', confirmRemove: 'حذف هذا التعليق نهائيًا؟',
   actionError: 'تعذر تنفيذ الإجراء.', user: 'مستخدم',
-  second: { title: 'تأكيد الدخول', sent: (m) => `أرسلنا رمزًا إلى ${m}. أدخله خلال دقائق.`, code: 'الرمز', confirm: 'تأكيد', resend: 'إرسال رمز جديد',
-    wrong: 'الرمز غير صحيح أو منتهي.', limit: 'وصلت إلى حد المتصفحات اليوم. حاول غدًا.', fail: 'تعذر التأكيد. أعد المحاولة.', sendFail: 'تعذر إرسال الرمز. حاول بعد قليل.' },
+  second: { title: 'تأكيد الدخول', sent: (m) => `أرسلنا رابط التأكيد إلى ${m}. افتحه من هذا المتصفح نفسه.`, resend: 'إرسال رابط جديد',
+    limit: 'وصلت إلى حد المتصفحات اليوم. حاول غدًا.', fail: 'تعذر التأكيد. أعد المحاولة.', sendFail: 'تعذر إرسال الرابط. حاول بعد قليل.' },
 };
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -81,42 +81,32 @@ function deviceId() {
   } catch { return crypto.randomUUID(); }
 }
 
-async function sendSecondCode(email) {
+async function sendSecondLink(email) {
   const begun = await sb.rpc('admin_begin');
   if (begun.error || !begun.data) throw new Error('begin');
-  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
   if (error) throw error;
+  sessionStorage.setItem('warsha:adm-wait', '1');
 }
 
 async function showSecondFactor(email) {
   page(`<header class="topbar">${logo}</header>
-    <form class="card adm-denied" id="second-form" novalidate>
+    <div class="card adm-denied">
       <h1>${T.second.title}</h1><p class="gate-sub">${T.second.sent(esc(email))}</p>
-      <div class="gate-code"><label class="lbl" for="second-code">${T.second.code}</label>
-      <input id="second-code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="8"></div>
       <p class="status err" id="second-msg" role="status"></p>
-      <button class="btn btn-primary btn-block" type="submit">${T.second.confirm}</button>
-      <button class="btn-text" type="button" id="second-resend">${T.second.resend}</button>
+      <button class="btn btn-block" type="button" id="second-resend">${T.second.resend}</button>
       <button class="btn-text" type="button" data-act="signout">${T.signOut}</button>
-    </form>`);
+    </div>`);
   const msg = document.getElementById('second-msg');
-  const form = document.getElementById('second-form');
-  try { await sendSecondCode(email); } catch { msg.textContent = T.second.sendFail; }
-  document.getElementById('second-resend').addEventListener('click', async () => {
-    msg.textContent = '';
-    try { await sendSecondCode(email); } catch { msg.textContent = T.second.sendFail; }
-  });
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    msg.textContent = '';
-    const token = document.getElementById('second-code').value.replace(/\D/g, '');
-    if (token.length < 6) { msg.textContent = T.second.wrong; return; }
-    const verified = await sb.auth.verifyOtp({ email, token, type: 'email' });
-    if (verified.error) { msg.textContent = T.second.wrong; return; }
-    const res = await sb.rpc('admin_confirm', { p_device: deviceId() });
-    if (res.data === 'ok') return init();
-    msg.textContent = res.data === 'limit' ? T.second.limit : T.second.fail;
-  });
+  const send = async () => { msg.textContent = ''; try { await sendSecondLink(email); } catch { msg.textContent = T.second.sendFail; } };
+  document.getElementById('second-resend').addEventListener('click', send);
+  await send();
+}
+
+async function confirmSecondFactor() {
+  sessionStorage.removeItem('warsha:adm-wait');
+  const res = await sb.rpc('admin_confirm', { p_device: deviceId() });
+  return res.data;
 }
 
 /* ---------- الأدوات ---------- */
@@ -317,7 +307,14 @@ async function init() {
     if (error || !data.user) return showLogin();
     const status = await sb.rpc('admin_status');
     if (status.error || status.data === 'none') return showDenied(data.user.email);
-    if (status.data !== 'ok') return showSecondFactor(data.user.email);
+    if (status.data !== 'ok') {
+      if (sessionStorage.getItem('warsha:adm-wait')) {
+        const result = await confirmSecondFactor();
+        if (result === 'ok') return init();
+        if (result === 'limit') { page(`<header class="topbar">${logo}</header><div class="card adm-denied"><h1>${T.second.limit}</h1><button class="btn btn-block" type="button" data-act="signout">${T.signOut}</button></div>`); return; }
+      }
+      return showSecondFactor(data.user.email);
+    }
     await Promise.all([loadProjects(), loadPending()]);
     renderTools();
   } catch {
