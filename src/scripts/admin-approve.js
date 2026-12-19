@@ -11,8 +11,8 @@ const T = {
   title: 'طلب دخول إلى الإدارة',
   from: 'المتصفح', ip: 'العنوان', where: 'الموقع', at: 'الوقت',
   yes: 'نعم، أوافق', no: 'لا، ارفض',
-  done: 'تمت الموافقة. عد إلى المتصفح الذي طلب الدخول.',
-  refused: 'تم رفض الطلب.',
+  done: 'تمت الموافقة. يفتح المتصفح الذي طلب الدخول تلقائياً، ويمكنك إغلاق هذه الصفحة.',
+  refused: 'تم الرفض. أُغلق الطلب ولن يدخل المتصفح الذي أرسله.',
   expired: 'انتهى هذا الطلب.',
   handled: 'سبق البتّ في هذا الطلب.',
   invalid: 'الرابط غير صالح.',
@@ -38,29 +38,9 @@ async function main() {
   if (data.status === 'expired') return show(`<h1>${T.expired}</h1>`);
   if (data.status !== 'pending') return show(`<h1>${data.status && data.status !== 'gone' ? T.handled : T.invalid}</h1>`);
 
-  const when = data.at ? new Date(data.at).toLocaleString('ar-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
-  const label = choice ? T.yes : T.no;
-  show(`<h1>${T.title}</h1>
-    <dl class="info-list">
-      <div><dt>${T.from}</dt><dd dir="ltr">${esc(data.device || '—')}</dd></div>
-      <div><dt>${T.ip}</dt><dd dir="ltr">${esc(data.ip || '—')}</dd></div>
-      <div><dt>${T.where}</dt><dd>${esc(data.where || '—')}</dd></div>
-      <div><dt>${T.at}</dt><dd>${esc(when)}</dd></div>
-    </dl>
-    <p class="status err" id="msg" role="status"></p>
-    <button class="btn ${choice ? 'btn-primary' : ''} btn-block" type="button" id="go">${label}</button>`);
-
-  const btn = document.getElementById('go');
-  btn.addEventListener('click', async () => {
-    btn.disabled = true;
-    const r = await call({ action: 'decide', id, t: token, ok: choice }).catch(() => null);
-    if (!r || r.status >= 400 || r.data.status === 'gone') {
-      document.getElementById('msg').textContent = T.error;
-      btn.disabled = false;
-      return;
-    }
-    show(`<h1>${choice ? T.done : T.refused}</h1>`);
-  });
+  const r = await call({ action: 'decide', id, t: token, ok: choice }).catch(() => null);
+  if (!r || r.status >= 400 || r.data.status === 'gone') return show(`<h1>${T.error}</h1>`);
+  show(`<h1>${choice ? T.done : T.refused}</h1>`);
 }
 
 main().catch(() => show(`<h1>${T.error}</h1>`));
