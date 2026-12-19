@@ -1,7 +1,6 @@
 import { copy } from '../data/copy.js';
 import { getSupabaseClient, publicQuery, safeImageUrl } from '../lib/supabase.js';
 import { icon } from './store/icons.js';
-import { loginScreen, initLogin } from './store/gate.js';
 import { BASE, GROUPS, peekApps, loadApps, favs, dls, recent, clearLocal } from './store/data.js';
 
 const view = document.getElementById('view');
@@ -62,7 +61,7 @@ const screens = {
     const latest = apps.slice(0, 6);
     return `
       <header class="topbar home-bar">
-        <a class="iconbtn" href="#/account" aria-label="${copy.account.title}">${icon('user')}</a>
+        <a class="iconbtn" href="#/favorites" aria-label="${copy.favorites.title}">${icon('heart')}</a>
         <a class="logo" href="#/"><span class="logo-mark">${icon('home').replace(/<path[^>]*\/>/, '<path d="M5 7l3.5 11L12 11l3.5 7L19 7"/>')}</span>${copy.brand} <small>${copy.brandEn}</small></a>
         <a class="iconbtn" href="#/notifications" aria-label="${copy.notifications.title}">${icon('bell')}</a>
       </header>
@@ -173,10 +172,6 @@ const screens = {
       <a class="card notif" href="#/app/${esc(a.id)}"><span class="dot">${icon('bell')}</span><span class="grow" style="flex:1;display:grid"><b>${esc(copy.notifications.update(a.name))}</b><small>${ago(a.updated)}</small></span>${icon('back', 'chev')}</a>`).join('') : empty(copy.notifications.empty, 'bell')}</div>`;
   },
 
-  login(_arg, qs) { return loginScreen(qs.get('mode') === 'signup' ? 'signup' : 'login'); },
-  account() {
-    return `${topbar(copy.account.title)}<div id="acct"></div>`;
-  },
 
   settings() {
     const theme = localStorage.getItem('warsha:theme');
@@ -184,7 +179,7 @@ const screens = {
     const item = (ic, text, href, val = '') => `<a class="list-item" href="${href}">${icon(ic)}<span class="grow">${text}</span><small>${val}</small>${icon('back', 'chev')}</a>`;
     return `${topbar(copy.settings.title, { back: false })}
       <div class="card list">
-        ${item('user', copy.account.title, '#/account')}
+        ${isStandalone() ? '' : `<button class="list-item" type="button" data-pwa-install>${icon('download')}<span class="grow">${copy.settings.install}</span>${icon('back', 'chev')}</button>`}
         ${item('moon', copy.settings.appearance, '#/appearance', label)}
         ${item('heart', copy.settings.favorites, '#/favorites')}
         ${item('bell', copy.settings.notifications, '#/notifications')}
@@ -210,7 +205,7 @@ const screens = {
   },
 };
 
-const activeTab = { login: 'home', home: 'home', app: 'home', account: 'home', favorites: 'settings', notifications: 'settings', categories: 'categories', search: 'search', downloads: 'downloads', settings: 'settings', appearance: 'settings', about: 'settings' };
+const activeTab = { home: 'home', app: 'home', favorites: 'settings', notifications: 'settings', categories: 'categories', search: 'search', downloads: 'downloads', settings: 'settings', appearance: 'settings', about: 'settings' };
 const navItems = [['home', '#/', 'home'], ['categories', '#/categories', 'grid'], ['search', '#/search', 'search'], ['downloads', '#/downloads', 'download'], ['settings', '#/settings', 'gear']];
 nav.innerHTML = navItems.map(([k, href, ic]) => `<a href="${href}" data-nav="${k}">${icon(ic)}<span>${copy.nav[k]}</span></a>`).join('');
 
@@ -219,16 +214,11 @@ function route() {
   const [path, qs = ''] = (location.hash.replace(/^#/, '') || '/').split('?');
   const [name = 'home', arg] = path.split('/').filter(Boolean);
   const key = screens[name] ? name : 'home';
-  const signedIn = hasStoredSession();
-  if (key !== 'login' && !signedIn) return go('#/login', true);
-  if (key === 'login' && signedIn) return go('#/', true);
-  nav.hidden = key === 'login';
-  view.innerHTML = `<div class="screen enter${key === 'login' ? ' no-nav' : ''}">${screens[key](arg, new URLSearchParams(qs))}</div>`;
+  nav.hidden = false;
+  view.innerHTML = `<div class="screen enter">${screens[key](arg, new URLSearchParams(qs))}</div>`;
   nav.querySelectorAll('a').forEach((a) => (a.dataset.nav === activeTab[key] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   document.title = key === 'app' && byId(arg) ? `${byId(arg).name} | ${copy.brand}` : `${copy.brand} | ${copy.tagline}`;
   if (key === 'app') { track(arg); initReviews(byId(arg)); }
-  if (key === 'account') initAccount();
-  if (key === 'login') initLogin(qs.includes('mode=signup') ? 'signup' : 'login');
 }
 
 function go(hash, replace = false) {
@@ -237,22 +227,36 @@ function go(hash, replace = false) {
 
 function track() { window.scrollTo(0, 0); }
 
-/* ---------- auth and reviews ---------- */
-function hasStoredSession() {
-  try { return Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k)); } catch { return false; }
+/* ---------- reviews (بلا حساب) ---------- */
+function deviceId() {
+  try {
+    let d = localStorage.getItem('warsha:device');
+    if (!d) { d = crypto.randomUUID(); localStorage.setItem('warsha:device', d); }
+    return d;
+  } catch { return crypto.randomUUID(); }
 }
-
-async function currentSession() {
-  if (!hasStoredSession()) return null;
-  const c = await getSupabaseClient();
-  return (await c.auth.getSession()).data.session;
-}
+const store = {
+  get: (k, d = '') => { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } },
+};
 
 async function initReviews(a) {
   const box = document.getElementById('rv');
   if (!box || !a) return;
+  let stars = Number(store.get(`warsha:rating:${a.id}`, 0));
   box.innerHTML = `<div class="rating-big"><b id="rv-avg">—</b><span class="app-sub" id="rv-total"></span></div>
-    <div id="rv-auth"></div><div class="section-head"><h2>${copy.reviews.comments}</h2></div><div class="stack" id="rv-list"><div class="skeleton"></div></div>`;
+    <h3 class="sub">${copy.reviews.rateTitle}</h3>
+    <div class="stars" role="radiogroup" aria-label="${copy.app.rating}">${[1, 2, 3, 4, 5].map((n) => `<button class="star${n <= stars ? ' is-on' : ''}" type="button" role="radio" aria-checked="${n === stars}" data-star="${n}" aria-label="${copy.reviews.stars(n)}">${icon('star')}</button>`).join('')}</div>
+    <p class="status" id="rv-rate-msg" role="status"></p>
+    <form data-comment style="margin-top:14px">
+      <label class="lbl" for="cname">${copy.reviews.nameLabel}</label>
+      <input id="cname" class="rv-input" maxlength="40" autocomplete="nickname" placeholder="${copy.reviews.namePlaceholder}" value="${esc(store.get('warsha:name'))}">
+      <label class="lbl" for="cbody" style="margin-top:10px">${copy.reviews.commentLabel}</label>
+      <textarea id="cbody" maxlength="500" placeholder="${copy.reviews.commentPlaceholder}"></textarea>
+      <input class="sr-only" id="cweb" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn btn-primary" type="submit" style="margin-top:10px">${copy.reviews.send}</button>
+      <p class="status" id="rv-msg" role="status"></p></form>
+    <div class="section-head"><h2>${copy.reviews.comments}</h2></div><div class="stack" id="rv-list"><div class="skeleton"></div></div>`;
 
   const refreshSummary = async () => {
     try {
@@ -264,93 +268,55 @@ async function initReviews(a) {
   const loadComments = async () => {
     const list = box.querySelector('#rv-list');
     try {
-      const rows = await publicQuery('comments', { select: 'id,body,created_at,profiles(display_name,avatar_url)', project_id: `eq.${a.id}`, status: 'eq.approved', order: 'created_at.desc', limit: '30' });
-      list.innerHTML = rows.length ? rows.map((c) => `<article class="card comment"><header><b>${esc(c.profiles?.display_name || copy.reviews.user)}</b><time datetime="${esc(c.created_at)}">${ago(c.created_at)}</time></header><p class="prose">${esc(c.body)}</p></article>`).join('') : `<p class="status">${copy.reviews.none}</p>`;
+      const rows = await publicQuery('comments', { select: 'id,body,created_at,author_name', project_id: `eq.${a.id}`, status: 'eq.approved', order: 'created_at.desc', limit: '30' });
+      list.innerHTML = rows.length ? rows.map((c) => `<article class="card comment"><header><b>${esc(c.author_name || copy.reviews.user)}</b><time datetime="${esc(c.created_at)}">${ago(c.created_at)}</time></header><p class="prose">${esc(c.body)}</p></article>`).join('') : `<p class="empty">${copy.reviews.none}</p>`;
     } catch { list.innerHTML = `<p class="status err">${copy.app.loadError}</p>`; }
   };
-  const drawAuth = async () => {
-    const holder = box.querySelector('#rv-auth');
-    let session = null;
-    try { session = await currentSession(); } catch { /* treat as signed out */ }
-    if (!session) {
-      holder.innerHTML = `<p class="prose">${copy.reviews.signIn}</p><a class="btn btn-primary" style="margin-top:10px" href="#/login">${copy.login.signIn}</a>`;
-      return;
-    }
-    const client = await getSupabaseClient();
-    const { data: mine } = await client.from('ratings').select('stars').eq('project_id', a.id).eq('user_id', session.user.id).maybeSingle();
-    let stars = mine?.stars || 0;
-    holder.innerHTML = `<div class="stars" role="radiogroup" aria-label="${copy.app.rating}">${[1, 2, 3, 4, 5].map((n) => `<button class="star${n <= stars ? ' is-on' : ''}" type="button" role="radio" aria-checked="${n === stars}" data-star="${n}" aria-label="${copy.reviews.stars(n)}">${icon('star')}</button>`).join('')}</div>
-      <button class="btn" type="button" data-save-rating style="margin-top:10px">${copy.reviews.saveRating}</button>
-      <form data-comment style="margin-top:18px"><label class="lbl" for="cbody">${copy.reviews.commentLabel}</label>
-      <textarea id="cbody" maxlength="500" placeholder="${copy.reviews.commentPlaceholder}"></textarea>
-      <button class="btn btn-primary" type="submit" style="margin-top:10px">${copy.reviews.send}</button></form><p class="status" id="rv-msg" role="status"></p>`;
-    const msg = holder.querySelector('#rv-msg');
-    holder.querySelectorAll('[data-star]').forEach((b) => b.addEventListener('click', () => {
-      stars = Number(b.dataset.star);
-      holder.querySelectorAll('[data-star]').forEach((x) => { const on = Number(x.dataset.star) <= stars; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(Number(x.dataset.star) === stars)); });
-    }));
-    holder.querySelector('[data-save-rating]').addEventListener('click', async () => {
-      msg.className = 'status'; msg.textContent = '';
-      if (!stars) return;
-      const res = mine || (await client.from('ratings').select('stars').eq('project_id', a.id).eq('user_id', session.user.id).maybeSingle()).data
-        ? await client.from('ratings').update({ stars }).eq('project_id', a.id).eq('user_id', session.user.id)
-        : await client.from('ratings').insert({ project_id: a.id, stars });
-      if (res.error) { msg.className = 'status err'; msg.textContent = copy.reviews.ratingError; return; }
+  const fail = (m) => (m.includes('comment_rate_limited') ? copy.reviews.rateLimited : m.includes('comment_daily_limit') ? copy.reviews.dailyLimit : copy.reviews.commentError);
+
+  box.querySelectorAll('[data-star]').forEach((b) => b.addEventListener('click', async () => {
+    const n = Number(b.dataset.star);
+    const msg = box.querySelector('#rv-rate-msg');
+    msg.className = 'status'; msg.textContent = '';
+    try {
+      const { error } = await (await getSupabaseClient()).rpc('submit_rating', { p_project: a.id, p_stars: n, p_device: deviceId() });
+      if (error) throw error;
+      stars = n; store.set(`warsha:rating:${a.id}`, String(n));
+      box.querySelectorAll('[data-star]').forEach((x) => { const v = Number(x.dataset.star); x.classList.toggle('is-on', v <= n); x.setAttribute('aria-checked', String(v === n)); });
       msg.className = 'status ok'; msg.textContent = copy.reviews.ratingSaved; refreshSummary();
-    });
-    holder.querySelector('[data-comment]').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const body = holder.querySelector('#cbody').value.trim();
-      msg.className = 'status';
-      if (body.length < 2) { msg.textContent = copy.reviews.commentRequired; return; }
-      const { error } = await client.from('comments').insert({ project_id: a.id, body });
-      if (!error) { holder.querySelector('#cbody').value = ''; msg.className = 'status ok'; msg.textContent = copy.reviews.pending; return; }
-      msg.className = 'status err';
-      const m = error.message || '';
-      msg.textContent = m.includes('comment_rate_limited') ? copy.reviews.rateLimited : m.includes('comment_daily_limit') ? copy.reviews.dailyLimit : copy.reviews.commentError;
-    });
-  };
-  refreshSummary(); loadComments(); drawAuth();
+    } catch { msg.className = 'status err'; msg.textContent = copy.reviews.ratingError; }
+  }));
+  box.querySelector('[data-comment]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = box.querySelector('#rv-msg');
+    const body = box.querySelector('#cbody').value.trim();
+    const name = box.querySelector('#cname').value.trim();
+    msg.className = 'status';
+    if (body.length < 2) { msg.textContent = copy.reviews.commentRequired; return; }
+    if (box.querySelector('#cweb').value) { msg.className = 'status ok'; msg.textContent = copy.reviews.pending; return; }
+    try {
+      const { error } = await (await getSupabaseClient()).rpc('submit_comment', { p_project: a.id, p_name: name, p_body: body, p_device: deviceId() });
+      if (error) throw error;
+      store.set('warsha:name', name);
+      box.querySelector('#cbody').value = '';
+      msg.className = 'status ok'; msg.textContent = copy.reviews.pending;
+    } catch (error) { msg.className = 'status err'; msg.textContent = fail(String(error?.message || '')); }
+  });
+  refreshSummary(); loadComments();
 }
 
-async function initAccount() {
-  const box = document.getElementById('acct');
-  let session = null;
-  try { session = await currentSession(); } catch { /* signed out */ }
-  if (!session) {
-    box.innerHTML = `<p class="prose">${copy.account.text}</p><a class="btn btn-primary btn-block" style="margin-top:12px" href="#/login">${copy.login.signIn}</a>`;
-    return;
-  }
-  const u = session.user;
-  const meta = u.user_metadata || {};
-  const name = meta.full_name || meta.name || meta.user_name || (u.email || '').split('@')[0] || copy.reviews.user;
-  const pic = safeImageUrl(meta.avatar_url || meta.picture || '');
-  const avatar = pic
-    ? `<img class="avatar" src="${esc(pic)}" alt="" width="72" height="72" referrerpolicy="no-referrer">`
-    : `<span class="avatar" aria-hidden="true">${esc(name.trim()[0] || '؟')}</span>`;
-  const row = (ic, text, href, n) => `<a class="list-item" href="${href}">${icon(ic)}<span class="grow">${text}</span>${n ? `<small>${n}</small>` : ''}${icon('back', 'chev')}</a>`;
-  box.innerHTML = `
-    <section class="profile">${avatar}<h2>${esc(name)}</h2><p dir="ltr">${esc(u.email || '')}</p></section>
-    <div class="card list">
-      ${row('heart', copy.settings.favorites, '#/favorites', favs.all().length)}
-      ${row('download', copy.downloads.title, '#/downloads', dls.all().length)}
-      ${row('bell', copy.settings.notifications, '#/notifications')}
-    </div>
-    <div class="card list" style="margin-top:12px"><button class="list-item" type="button" data-signout>${icon('close')}<span class="grow" style="color:var(--danger)">${copy.settings.signOut}</span></button></div>`;
+/* ---------- تثبيت التطبيق (PWA) ---------- */
+let installEvent = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
+window.addEventListener('appinstalled', () => { installEvent = null; if (location.hash.startsWith('#/settings')) route(); });
+async function installApp() {
+  if (installEvent) { installEvent.prompt(); try { await installEvent.userChoice; } catch { /* ignore */ } installEvent = null; return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  openSheet(`<h2>${copy.settings.install}</h2><p class="prose">${ios ? copy.settings.installIos : copy.settings.installOther}</p><button class="btn btn-block" type="button" data-close>${copy.settings.close}</button>`);
 }
-
-async function oauth(provider, btn) {
-  btn.disabled = true;
-  try {
-    sessionStorage.setItem('warsha:return', location.hash || '#/');
-    const c = await getSupabaseClient();
-    const { error } = await c.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname, ...(provider === 'azure' ? { scopes: 'email' } : {}) } });
-    if (error) throw error;
-  } catch {
-    btn.disabled = false;
-    const msg = document.getElementById('rv-msg') || document.getElementById('gate-msg');
-    if (msg) { msg.className = 'status err'; msg.textContent = copy.reviews.signInError; }
-  }
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register(`${BASE}sw.js`, { scope: BASE }).catch(() => {}));
 }
 
 /* ---------- overlays ---------- */
@@ -362,7 +328,7 @@ const closeSheet = () => { overlay.innerHTML = ''; };
 
 /* ---------- events ---------- */
 document.addEventListener('click', async (e) => {
-  const t = e.target.closest('[data-back],[data-cat],[data-tab],[data-fav],[data-fav-remove],[data-dl-remove],[data-install],[data-share],[data-oauth],[data-clear-recent],[data-clear],button[data-theme],[data-signout],[data-close],[data-wrap]');
+  const t = e.target.closest('[data-back],[data-cat],[data-tab],[data-fav],[data-fav-remove],[data-dl-remove],[data-install],[data-share],[data-clear-recent],[data-clear],button[data-theme],[data-pwa-install],[data-close],[data-wrap]');
   if (!t) { if (e.target.closest('a[href^="#/"]')) closeSheet(); return; }
   const d = t.dataset;
   if (t.hasAttribute('data-wrap')) { if (e.target === t) closeSheet(); return; }
@@ -379,9 +345,8 @@ document.addEventListener('click', async (e) => {
     try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(location.href); toast(copy.app.copied); } } catch { /* cancelled */ }
     return;
   }
-  if ('oauth' in d) return oauth(d.oauth, t);
   if ('clearRecent' in d) { recent.clear(); return route(); }
-  if ('signout' in d) { try { await (await getSupabaseClient()).auth.signOut(); } catch { /* ignore */ } return route(); }
+  if ('pwaInstall' in d) return installApp();
   if ('theme' in d) {
     localStorage.setItem('warsha:theme', d.theme);
     if (d.theme === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = d.theme;
@@ -409,11 +374,6 @@ window.addEventListener('hashchange', () => { closeSheet(); route(); });
 
 /* ---------- start ---------- */
 async function boot() {
-  if (new URLSearchParams(location.search).has('code')) {
-    try { await (await getSupabaseClient()).auth.getSession(); } catch { /* ignore */ }
-    const back = sessionStorage.getItem('warsha:return') || '#/';
-    history.replaceState(null, '', location.pathname + back);
-  }
   route();
   const seen = sessionStorage.getItem('warsha:splash');
   sessionStorage.setItem('warsha:splash', '1');

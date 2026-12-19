@@ -147,7 +147,7 @@ function commentsView() {
       c.status !== 'hidden' ? `<button class="btn" type="button" data-act="cset" data-s="hidden" data-id="${esc(c.id)}">${T.hide}</button>` : '',
       `<button class="btn btn-danger" type="button" data-act="cdel" data-id="${esc(c.id)}">${T.remove}</button>`,
     ].join('');
-    return `<article class="card comment"><header><b>${esc(profile?.display_name || T.user)}</b><span>${esc(project?.name || c.project_id)} · ${fmtDate(c.created_at)}</span></header>
+    return `<article class="card comment"><header><b>${esc(c.author_name || profile?.display_name || T.user)}</b><span>${esc(project?.name || c.project_id)} · ${fmtDate(c.created_at)}</span></header>
       <p class="prose">${esc(c.body)}</p><div class="adm-actions">${actions}</div></article>`;
   }).join('');
   return `<div class="chips">${chips}</div><div class="stack">${cards || `<p class="empty">${T.noComments}</p>`}</div>`;
@@ -190,7 +190,7 @@ async function loadProjects() {
 }
 async function loadComments() {
   const { data, error } = await sb.from('comments')
-    .select('id,project_id,body,status,created_at,profiles(display_name),projects(name)')
+    .select('id,project_id,body,status,created_at,author_name,profiles(display_name),projects(name)')
     .eq('status', state.cstatus).order('created_at', { ascending: false }).limit(100);
   if (error) throw error;
   state.comments = data || [];
