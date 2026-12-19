@@ -34,8 +34,6 @@ const T = {
   urlError: 'رابط APK والأيقونة يجب أن يبدأ بـ https.', imageError: 'اختر صورة صالحة لا يتجاوز حجمها 5 م.ب.',
   approve: 'اعتماد', hide: 'إخفاء', remove: 'حذف', confirmRemove: 'حذف هذا التعليق نهائيًا؟',
   actionError: 'تعذر تنفيذ الإجراء.', user: 'مستخدم',
-  second: { title: 'تأكيد الدخول', sent: (m) => `أرسلنا رابط التأكيد إلى ${m}. افتحه من هذا المتصفح نفسه.`, resend: 'إرسال رابط جديد',
-    limit: 'وصلت إلى حد المتصفحات اليوم. حاول غدًا.', fail: 'تعذر التأكيد. أعد المحاولة.', sendFail: 'تعذر إرسال الرابط. حاول بعد قليل.' },
 };
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -71,42 +69,6 @@ function showDenied(email) {
   page(`<header class="topbar">${logo}</header>
     <div class="card adm-denied"><h1>${T.denied}</h1><p class="gate-sub">${esc(email)}</p><p class="prose">${T.deniedHint}</p>
     <button class="btn btn-block" type="button" data-act="signout">${T.signOut}</button></div>`);
-}
-
-function deviceId() {
-  try {
-    let d = localStorage.getItem('warsha:adm-device');
-    if (!d) { d = crypto.randomUUID(); localStorage.setItem('warsha:adm-device', d); }
-    return d;
-  } catch { return crypto.randomUUID(); }
-}
-
-async function sendSecondLink(email) {
-  const begun = await sb.rpc('admin_begin');
-  if (begun.error || !begun.data) throw new Error('begin');
-  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
-  if (error) throw error;
-  sessionStorage.setItem('warsha:adm-wait', '1');
-}
-
-async function showSecondFactor(email) {
-  page(`<header class="topbar">${logo}</header>
-    <div class="card adm-denied">
-      <h1>${T.second.title}</h1><p class="gate-sub">${T.second.sent(esc(email))}</p>
-      <p class="status err" id="second-msg" role="status"></p>
-      <button class="btn btn-block" type="button" id="second-resend">${T.second.resend}</button>
-      <button class="btn-text" type="button" data-act="signout">${T.signOut}</button>
-    </div>`);
-  const msg = document.getElementById('second-msg');
-  const send = async () => { msg.textContent = ''; try { await sendSecondLink(email); } catch { msg.textContent = T.second.sendFail; } };
-  document.getElementById('second-resend').addEventListener('click', send);
-  await send();
-}
-
-async function confirmSecondFactor() {
-  sessionStorage.removeItem('warsha:adm-wait');
-  const res = await sb.rpc('admin_confirm', { p_device: deviceId() });
-  return res.data;
 }
 
 /* ---------- الأدوات ---------- */
@@ -307,14 +269,7 @@ async function init() {
     if (error || !data.user) return showLogin();
     const status = await sb.rpc('admin_status');
     if (status.error || status.data === 'none') return showDenied(data.user.email);
-    if (status.data !== 'ok') {
-      if (sessionStorage.getItem('warsha:adm-wait')) {
-        const result = await confirmSecondFactor();
-        if (result === 'ok') return init();
-        if (result === 'limit') { page(`<header class="topbar">${logo}</header><div class="card adm-denied"><h1>${T.second.limit}</h1><button class="btn btn-block" type="button" data-act="signout">${T.signOut}</button></div>`); return; }
-      }
-      return showSecondFactor(data.user.email);
-    }
+    if (status.data !== 'ok') { await sb.auth.signOut(); return showLogin(); }
     await Promise.all([loadProjects(), loadPending()]);
     renderTools();
   } catch {
