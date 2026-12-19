@@ -65,12 +65,12 @@ const logo = `<a class="logo" href="${BASE}"><span class="logo-mark"><svg viewBo
 const REQ_KEY = 'warsha:adm-req';
 
 function showLogin(note = '') {
-  page(`<header class="topbar">${logo}</header>
+  page(`<div class="adm-center">${logo}
     <section class="card adm-denied">
       <h1>${T.gate.title}</h1><p class="gate-sub">${T.gate.text}</p>
       <p class="status" id="req-msg" role="status">${note}</p>
       <button class="btn btn-primary btn-block" type="button" id="req-btn">${T.gate.request}</button>
-    </section>`);
+    </section></div>`);
   const btn = document.getElementById('req-btn');
   const msg = document.getElementById('req-msg');
   const stop = (text, err = true) => { msg.className = err ? 'status err' : 'status'; msg.textContent = text; btn.disabled = false; };
@@ -116,9 +116,9 @@ function showLogin(note = '') {
 }
 
 function showDenied() {
-  page(`<header class="topbar">${logo}</header>
+  page(`<div class="adm-center">${logo}
     <div class="card adm-denied"><h1>${T.denied}</h1><p class="prose">${T.deniedHint}</p>
-    <button class="btn btn-block" type="button" data-act="signout">${T.signOut}</button></div>`);
+    <button class="btn btn-block" type="button" data-act="signout">${T.signOut}</button></div></div>`);
 }
 
 /* ---------- الأدوات ---------- */

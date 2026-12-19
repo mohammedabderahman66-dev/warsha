@@ -261,7 +261,10 @@ label.lbl { display: block; font-weight: 600; margin-bottom: 6px; }
 .adm-dot.on { background: var(--ok); }
 .adm-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .adm-actions .btn { min-height: 40px; padding: 0 16px; font-size: 14px; }
-.adm-denied { padding: 24px 16px; text-align: center; display: grid; gap: 12px; margin-top: 12px; }
+.adm-center { min-height: 92dvh; display: grid; grid-template-columns: 100%; align-content: center; justify-items: center; gap: 1.2rem; }
+.adm-center > .card { width: 92%; max-width: 30rem; }
+.adm-center .logo { font-size: 130%; }
+.adm-denied { padding: 6% 5%; text-align: center; display: grid; gap: 0.8rem; }
 .adm-denied h1 { font-size: 22px; }
 .fld { display: grid; gap: 6px; }
 .fld > span { font-weight: 600; }

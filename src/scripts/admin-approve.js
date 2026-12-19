@@ -18,7 +18,7 @@ const T = {
 };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const show = (html) => { root.innerHTML = `<div class="screen no-nav adm"><section class="card adm-denied">${html}</section></div>`; };
+const show = (html) => { root.innerHTML = `<div class="screen no-nav adm"><div class="adm-center"><section class="card adm-denied">${html}</section></div></div>`; };
 
 async function main() {
   if (!UUID.test(id)) return show(`<h1>${T.denied}</h1>`);
