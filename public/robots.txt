@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /warsha/admin/
+
+Sitemap: https://mohammedabderahman66-dev.github.io/warsha/sitemap.xml

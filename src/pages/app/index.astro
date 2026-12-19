@@ -1,4 +1,5 @@
 ---
+import Meta from '../../components/Meta.astro';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <!doctype html>
@@ -6,8 +7,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <title>ورشة</title>
+    <Meta title="ورشة | متجر تطبيقات أندرويد" description="ورشة: متجر عربي لتطبيقات أندرويد، مع رابط تنزيل مباشر لكل تطبيق." noindex />
     <noscript><meta http-equiv="refresh" content={`0;url=${base}`} /></noscript>
     <script is:inline define:vars={{ base }}>
       // الرابط القديم app/?id=ID يتحول إلى الرابط الجديد #/app/ID
