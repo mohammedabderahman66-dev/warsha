@@ -322,9 +322,21 @@ async function initAccount() {
     return;
   }
   const u = session.user;
-  const name = u.user_metadata?.full_name || u.user_metadata?.user_name || u.email || copy.reviews.user;
-  box.innerHTML = `<div class="card list"><div class="list-item"><span class="grow"><b>${esc(name)}</b><br><small>${esc(u.email || '')}</small></span></div>
-    <button class="list-item" type="button" data-signout>${icon('close')}<span class="grow">${copy.settings.signOut}</span></button></div>`;
+  const meta = u.user_metadata || {};
+  const name = meta.full_name || meta.name || meta.user_name || (u.email || '').split('@')[0] || copy.reviews.user;
+  const pic = safeImageUrl(meta.avatar_url || meta.picture || '');
+  const avatar = pic
+    ? `<img class="avatar" src="${esc(pic)}" alt="" width="72" height="72" referrerpolicy="no-referrer">`
+    : `<span class="avatar" aria-hidden="true">${esc(name.trim()[0] || '؟')}</span>`;
+  const row = (ic, text, href, n) => `<a class="list-item" href="${href}">${icon(ic)}<span class="grow">${text}</span>${n ? `<small>${n}</small>` : ''}${icon('back', 'chev')}</a>`;
+  box.innerHTML = `
+    <section class="profile">${avatar}<h2>${esc(name)}</h2><p dir="ltr">${esc(u.email || '')}</p></section>
+    <div class="card list">
+      ${row('heart', copy.settings.favorites, '#/favorites', favs.all().length)}
+      ${row('download', copy.downloads.title, '#/downloads', dls.all().length)}
+      ${row('bell', copy.settings.notifications, '#/notifications')}
+    </div>
+    <div class="card list" style="margin-top:12px"><button class="list-item" type="button" data-signout>${icon('close')}<span class="grow" style="color:var(--danger)">${copy.settings.signOut}</span></button></div>`;
 }
 
 async function oauth(provider, btn) {
